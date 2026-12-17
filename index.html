@@ -1,9 +1,14 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FFF5F8" />
+  <!-- Версия приложения для автоматического обновления без переустановки -->
+  <meta name="lumi-version" content="2.4.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <!-- Настройки для установки на экран телефона (PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -334,6 +339,25 @@
       cursor: pointer;
     }
 
+    /* Фикс ширины поля даты на iPhone (iOS Safari) */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      box-sizing: border-box;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+      min-height: 1.4em;
+    }
+
     /* Скрытие скроллбара */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -366,6 +390,24 @@
         </div>
       </div>
     </header>
+
+    <!-- Плашка доступного обновления (показывается, если автообновление ждёт нажатия) -->
+    <div id="update-banner" class="hidden mx-4 mt-3 bg-gradient-to-r from-[#FFE0EA] to-[#FFF0F5] border border-[#FF80AB] rounded-2xl p-3 items-center justify-between gap-2.5 shadow-sm">
+      <div class="min-w-0">
+        <p id="update-banner-title" class="text-xs font-extrabold text-[#AD1457]">✨ Доступно обновление Lumi</p>
+        <p class="text-[11px] font-semibold text-[#7D6472]">Все твои записи останутся на месте</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="applyAppUpdate(true)"
+          class="px-3 py-1.5 rounded-xl bg-[#FF80AB] text-white text-xs font-extrabold shadow-xs active:scale-95 transition">
+          Обновить
+        </button>
+        <button onclick="dismissUpdateBanner()" title="Позже"
+          class="w-7 h-7 rounded-full bg-white/80 text-[#9C7A8B] text-xs font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+    </div>
 
     <!-- Контент вкладок -->
     <main id="main-content" class="flex-1 px-4 pt-3 space-y-4">
@@ -409,7 +451,7 @@
 
     <!-- Модальное окно мини-анкеты знакомства -->
     <div id="onboarding-modal" class="fixed inset-0 z-[60] bg-[#FFF5F8]/95 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-      <div id="onboarding-card" class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-pink-100 space-y-5 my-auto">
+      <div id="onboarding-card" class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-pink-100 space-y-5 my-auto overflow-hidden">
         <!-- Рендерится динамически -->
       </div>
     </div>
@@ -443,6 +485,20 @@
         <div id="day-log-body" class="overflow-y-auto flex-1 py-4 space-y-4">
           <!-- Рендерится динамически -->
         </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно: Текстовый код резервной копии -->
+    <div id="backup-code-modal" class="fixed inset-0 z-[60] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-pink-100 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 id="backup-code-title" class="text-base font-extrabold text-[#4A3540]">Код резервной копии</h3>
+          <button onclick="closeBackupCodeModal()" class="w-8 h-8 rounded-full bg-[#FFF5F8] text-[#7D6472] font-extrabold flex items-center justify-center">✕</button>
+        </div>
+        <p id="backup-code-desc" class="text-xs font-semibold text-[#7D6472] leading-snug"></p>
+        <textarea id="backup-code-textarea" rows="5"
+          class="w-full rounded-2xl bg-[#FFF9FB] border border-pink-200 p-3 text-xs font-mono text-[#4A3540] focus:outline-none focus:border-[#FF80AB] break-all resize-none"></textarea>
+        <div id="backup-code-actions" class="flex gap-2"></div>
       </div>
     </div>
 
@@ -498,8 +554,10 @@
 
   <script>
     /* =========================================================================
-       1. ДАННЫЕ И КОНСТАНТЫ ПРИЛОЖЕНИЯ
+       1. ДАННЫЕ, ВЕРСИЯ И КОНСТАНТЫ ПРИЛОЖЕНИЯ
        ========================================================================= */
+    const APP_VERSION = '2.4.0';
+    // НЕ меняем STORAGE_KEY, чтобы все уже внесённые данные сохранились навсегда!
     const STORAGE_KEY = 'lumi_cycle_app_v1';
 
     // Цвета бантика маскота
@@ -883,6 +941,7 @@
         mascotName: 'Луми',
         mascotType: 'panda',
         bowColor: 'pink',
+        lastBackupDate: null,
         logs: {}
       };
     }
@@ -949,6 +1008,17 @@
       }
     }
 
+    // Запрашиваем у браузера/iOS постоянное хранение, чтобы записи не очищались автоматически
+    function requestPersistentStorage() {
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch (e) {
+        // Игнорируем, если не поддерживается
+      }
+    }
+
     let state = loadState();
     let activeTab = 'home';
     let currentPhraseIndex = 0;
@@ -970,6 +1040,12 @@
     let editingLogDate = null;
     let confirmActionCallback = null;
 
+    // Состояние автообновления
+    let pendingUpdateVersion = null;
+    let isCheckingUpdate = false;
+    let lastUpdateCheckAt = 0;
+    let updateStatusText = 'Автообновление включено ✨';
+
     let toastTimer = null;
     function showToast(message) {
       const el = document.getElementById('toast');
@@ -980,7 +1056,7 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-[-6px]');
-      }, 2200);
+      }, 2500);
     }
 
     function openConfirmModal(title, text, okLabel, onConfirm) {
@@ -999,6 +1075,132 @@
       modal.classList.remove('flex');
       confirmActionCallback = null;
     }
+
+    /* =========================================================================
+       3.5. СИСТЕМА БЕЗОПАСНОГО АВТООБНОВЛЕНИЯ (БЕЗ ПЕРЕУСТАНОВКИ И ПОТЕРИ ДАННЫХ)
+       ========================================================================= */
+    function getCleanAppBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function showUpdateBanner(remoteVersion) {
+      pendingUpdateVersion = remoteVersion;
+      const banner = document.getElementById('update-banner');
+      const title = document.getElementById('update-banner-title');
+      if (title && remoteVersion) {
+        title.textContent = `✨ Новая версия Lumi (${remoteVersion})`;
+      }
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+    }
+
+    window.dismissUpdateBanner = function() {
+      const banner = document.getElementById('update-banner');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    };
+
+    window.applyAppUpdate = function(isManual = false, targetVersion = null) {
+      saveState();
+      if (!window.location.protocol.startsWith('http')) {
+        showToast(`У тебя актуальная локальная версия (v${APP_VERSION})`);
+        return;
+      }
+      const ver = targetVersion || pendingUpdateVersion || String(Date.now());
+      try {
+        sessionStorage.setItem('lumi_auto_updated_to', ver);
+      } catch (e) {}
+
+      const nextUrl = `${getCleanAppBaseUrl()}?v=${encodeURIComponent(ver)}&t=${Date.now()}`;
+      showToast(isManual ? 'Обновляю Lumi ✨ Данные в безопасности!' : `Обновляю до v${ver}... Данные в безопасности 💗`);
+      setTimeout(() => {
+        window.location.replace(nextUrl);
+      }, isManual ? 250 : 750);
+    };
+
+    window.checkForUpdates = async function(manual = false) {
+      if (!window.location.protocol.startsWith('http')) {
+        if (manual) showToast(`Автообновление работает на сайте GitHub (v${APP_VERSION})`);
+        return;
+      }
+      if (isCheckingUpdate) return;
+      const now = Date.now();
+      if (!manual && now - lastUpdateCheckAt < 30000) return;
+
+      isCheckingUpdate = true;
+      lastUpdateCheckAt = now;
+      if (manual) {
+        updateStatusText = 'Проверяю обновления...';
+        if (activeTab === 'settings') renderApp();
+      }
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+
+      try {
+        const checkUrl = `${getCleanAppBaseUrl()}?lumi_check=${Date.now()}`;
+        const res = await fetch(checkUrl, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' },
+          signal: controller ? controller.signal : undefined,
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const html = await res.text();
+        const match = html.match(/name=["']lumi-version["']\s+content=["']([^"']+)["']/i);
+        const remoteVersion = match ? match[1].trim() : null;
+
+        if (!remoteVersion) {
+          if (manual) {
+            updateStatusText = 'Обновление найдено или старый кэш';
+            showToast('Перезагружаю свежую версию ✨');
+            applyAppUpdate(true, String(Date.now()));
+          }
+          return;
+        }
+
+        if (remoteVersion !== APP_VERSION) {
+          pendingUpdateVersion = remoteVersion;
+          updateStatusText = `Доступна новая версия ${remoteVersion}`;
+          let alreadyTried = false;
+          try {
+            alreadyTried = sessionStorage.getItem('lumi_auto_updated_to') === remoteVersion;
+          } catch (e) {}
+
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+
+          if (manual || (!alreadyTried && !isTyping)) {
+            applyAppUpdate(manual, remoteVersion);
+          } else {
+            showUpdateBanner(remoteVersion);
+          }
+        } else {
+          pendingUpdateVersion = null;
+          updateStatusText = 'Установлена последняя версия ✓';
+          dismissUpdateBanner();
+          try {
+            sessionStorage.removeItem('lumi_auto_updated_to');
+          } catch (e) {}
+          if (manual) {
+            showToast(`У тебя уже самая свежая версия (v${APP_VERSION}) ✨`);
+          }
+        }
+      } catch (e) {
+        updateStatusText = 'Нет сети — работаю офлайн 🌸';
+        if (manual) {
+          showToast('Не удалось проверить сеть, но твои данные работают офлайн 🌸');
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+        isCheckingUpdate = false;
+        if (manual && activeTab === 'settings') renderApp();
+      }
+    };
 
     /* =========================================================================
        4. УМНЫЙ РАСЧЁТ ЦИКЛА С УЧЁТОМ ВСЕЙ ИСТОРИИ
@@ -1786,11 +1988,11 @@
           </div>
 
           <div class="space-y-4">
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs font-bold text-[#9C7A8B] mb-1.5">Начало последних месячных</label>
               <input id="ob-last-start" type="date" max="${todayISO}" value="${state.lastPeriodStart}"
                 onchange="setOnboardingLastStart(this.value)"
-                class="w-full rounded-2xl bg-[#FFF9FB] border border-pink-100 px-3.5 py-2.5 text-sm font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
+                class="block w-full max-w-full min-w-0 rounded-2xl bg-[#FFF9FB] border border-pink-100 px-3.5 py-2.5 text-sm font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
             </div>
 
             <div>
@@ -2389,16 +2591,16 @@
         <!-- Форма добавления нового / прошлого цикла -->
         <div class="bg-[#FFF9FB] rounded-2xl p-4 border border-pink-100 space-y-3">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#AD1457]">➕ Добавить прошлый или новый цикл</h4>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
+          <div class="grid grid-cols-[minmax(0,1fr)_98px] gap-2.5">
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-[#9C7A8B] mb-1">Дата начала</label>
               <input id="new-cycle-start" type="date" max="${todayISO}" value="${suggestedPast}"
-                class="w-full rounded-xl bg-white border border-pink-200 px-2.5 py-2 text-xs font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
+                class="block w-full max-w-full min-w-0 rounded-xl bg-white border border-pink-200 px-2.5 py-2 text-xs font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-[#9C7A8B] mb-1">Длительность (дн.)</label>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold text-[#9C7A8B] mb-1">Дней</label>
               <input id="new-cycle-len" type="number" min="1" max="14" value="${state.periodLength}"
-                class="w-full rounded-xl bg-white border border-pink-200 px-2.5 py-2 text-xs font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
+                class="block w-full max-w-full min-w-0 rounded-xl bg-white border border-pink-200 px-2.5 py-2 text-xs font-bold text-[#4A3540] text-center min-h-[46px] focus:outline-none focus:border-[#FF80AB]"/>
             </div>
           </div>
           <button onclick="addCycleFromEditor()"
@@ -2425,16 +2627,16 @@
                     <span class="text-xs font-extrabold text-[#AD1457]">Редактирование цикла</span>
                     <button onclick="cancelEditCycle()" class="text-[11px] font-bold text-[#9C7A8B]">Отмена</button>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
+                  <div class="grid grid-cols-[minmax(0,1fr)_90px] gap-2">
+                    <div class="min-w-0">
                       <label class="block text-[10px] font-bold text-[#9C7A8B] mb-1">Начало</label>
                       <input id="edit-start-${item.id}" type="date" max="${todayISO}" value="${item.start}"
-                        class="w-full rounded-xl bg-white border border-pink-200 px-2 py-1.5 text-xs font-bold text-[#4A3540]"/>
+                        class="block w-full max-w-full min-w-0 rounded-xl bg-white border border-pink-200 px-2 py-1.5 text-xs font-bold text-[#4A3540]"/>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                       <label class="block text-[10px] font-bold text-[#9C7A8B] mb-1">Дней</label>
                       <input id="edit-len-${item.id}" type="number" min="1" max="14" value="${item.length}"
-                        class="w-full rounded-xl bg-white border border-pink-200 px-2 py-1.5 text-xs font-bold text-[#4A3540]"/>
+                        class="block w-full max-w-full min-w-0 rounded-xl bg-white border border-pink-200 px-2 py-1.5 text-xs font-bold text-[#4A3540] text-center min-h-[46px]"/>
                     </div>
                   </div>
                   <div class="flex gap-2">
@@ -2713,7 +2915,7 @@
     }
 
     /* =========================================================================
-       12. РЕНДЕР ВКЛАДКИ «НАСТРОЙКИ» (ПРОФИЛЬ, СТАТИСТИКА, РЕДАКТОР, БЭКАП)
+       12. РЕНДЕР ВКЛАДКИ «НАСТРОЙКИ» (ПРОФИЛЬ, СТАТИСТИКА, ОБНОВЛЕНИЯ, БЭКАП)
        ========================================================================= */
     function getSymptomStats() {
       const counts = {};
@@ -2732,6 +2934,9 @@
     function renderSettings() {
       const stats = getCycleStats();
       const symStats = getSymptomStats();
+      const backupLabel = state.lastBackupDate
+        ? `Последняя копия: ${formatShortRuDate(state.lastBackupDate)}`
+        : 'Копия ещё не сохранялась';
 
       return `
         <div class="tab-enter space-y-4">
@@ -2896,22 +3101,53 @@
             </div>
           </section>
 
+          <!-- Автообновления -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-[#4A3540]">Обновления 🔄</h2>
+              <span class="text-[11px] font-extrabold bg-[#FFF0F5] text-[#AD1457] px-2.5 py-1 rounded-full">v${APP_VERSION}</span>
+            </div>
+            <p class="text-xs text-[#7D6472] leading-relaxed">
+              Lumi сама проверяет новые версии при открытии. <strong>Удалять ярлык не нужно</strong> — обновления не стирают твои записи!
+            </p>
+            <div class="bg-[#FFF9FB] rounded-2xl px-3 py-2 border border-pink-100 text-[11px] font-bold text-[#9C7A8B]">
+              ${escapeHtml(updateStatusText)}
+            </div>
+            <button onclick="checkForUpdates(true)"
+              class="w-full py-2.5 rounded-2xl bg-[#FF80AB] hover:bg-[#f56b9a] text-white font-extrabold text-xs shadow-sm transition active:scale-95">
+              Проверить и обновить сейчас ✨
+            </button>
+          </section>
+
           <!-- Резервная копия и приватность -->
           <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
-            <h2 class="text-base font-extrabold text-[#4A3540]">Приватность и копия 🔒</h2>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-[#4A3540]">Приватность и копия 🔒</h2>
+            </div>
             <p class="text-xs text-[#7D6472] leading-relaxed">
-              Все данные хранятся только локально в памяти твоего телефона. Можешь сохранить резервную копию на случай смены устройства.
+              Все данные хранятся локально в памяти телефона. Можно сохранить резервную копию файлом или скопировать текстом (например, в Заметки).
             </p>
+            <p class="text-[11px] font-bold text-[#9C7A8B]">${backupLabel}</p>
+
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="exportBackup()"
-                class="py-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-pink-100 text-[#AD1457] font-extrabold text-xs border border-pink-200 transition active:scale-95">
-                ⬇️ Скачать копию
+              <button onclick="openBackupCodeModal('export')"
+                class="py-2.5 px-2 rounded-2xl bg-[#FFF5F8] hover:bg-pink-100 text-[#AD1457] font-extrabold text-xs border border-pink-200 transition active:scale-95">
+                📋 Скопировать код
               </button>
-              <label class="py-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-pink-100 text-[#AD1457] font-extrabold text-xs border border-pink-200 transition active:scale-95 text-center cursor-pointer">
-                ⬆️ Загрузить
+              <button onclick="openBackupCodeModal('import')"
+                class="py-2.5 px-2 rounded-2xl bg-[#FFF5F8] hover:bg-pink-100 text-[#AD1457] font-extrabold text-xs border border-pink-200 transition active:scale-95">
+                📥 Вставить код
+              </button>
+              <button onclick="exportBackup()"
+                class="py-2.5 px-2 rounded-2xl bg-white hover:bg-pink-50 text-[#7D6472] font-extrabold text-xs border border-pink-100 transition active:scale-95">
+                ⬇️ Скачать файл
+              </button>
+              <label class="py-2.5 px-2 rounded-2xl bg-white hover:bg-pink-50 text-[#7D6472] font-extrabold text-xs border border-pink-100 transition active:scale-95 text-center cursor-pointer">
+                ⬆️ Загрузить файл
                 <input type="file" accept="application/json" onchange="importBackup(event)" class="hidden"/>
               </label>
             </div>
+
             <button onclick="openResetModal()"
               class="w-full py-2.5 rounded-2xl bg-[#FFF0F3] hover:bg-[#ffe0e6] text-[#C2185B] font-extrabold text-xs border border-pink-200 transition active:scale-95">
               Сбросить все данные
@@ -3252,9 +3488,113 @@
       renderApp();
     };
 
+    // Резервная копия текстовым кодом (UTF-8 Base64)
+    function encodeBackupCode(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return 'LUMI1:' + btoa(binary);
+    }
+
+    function decodeBackupCode(rawStr) {
+      const trimmed = String(rawStr || '').trim();
+      if (!trimmed) throw new Error('empty');
+      if (trimmed.startsWith('LUMI1:')) {
+        const binary = atob(trimmed.slice(6).replace(/\s+/g, ''));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+      return JSON.parse(trimmed);
+    }
+
+    window.openBackupCodeModal = function(mode) {
+      const modal = document.getElementById('backup-code-modal');
+      const title = document.getElementById('backup-code-title');
+      const desc = document.getElementById('backup-code-desc');
+      const area = document.getElementById('backup-code-textarea');
+      const actions = document.getElementById('backup-code-actions');
+
+      if (mode === 'export') {
+        title.textContent = 'Твой код копии 📋';
+        desc.textContent = 'Скопируй этот код и сохрани в Заметки или Избранное Telegram — так данные всегда будут под рукой.';
+        area.value = encodeBackupCode(state);
+        area.readOnly = true;
+        area.placeholder = '';
+        actions.innerHTML = `
+          <button onclick="closeBackupCodeModal()" class="px-4 py-2.5 rounded-2xl bg-pink-50 text-[#7D6472] font-bold text-xs">Закрыть</button>
+          <button onclick="copyBackupCode()" class="flex-1 py-2.5 rounded-2xl bg-[#FF80AB] text-white font-extrabold text-xs active:scale-95 transition">Скопировать код ✨</button>
+        `;
+      } else {
+        title.textContent = 'Восстановить по коду 📥';
+        desc.textContent = 'Вставь сохранённый ранее код LUMI1:... или содержимое файла копии.';
+        area.value = '';
+        area.readOnly = false;
+        area.placeholder = 'Вставь код сюда...';
+        actions.innerHTML = `
+          <button onclick="closeBackupCodeModal()" class="px-4 py-2.5 rounded-2xl bg-pink-50 text-[#7D6472] font-bold text-xs">Отмена</button>
+          <button onclick="restoreFromBackupCode()" class="flex-1 py-2.5 rounded-2xl bg-[#FF80AB] text-white font-extrabold text-xs active:scale-95 transition">Восстановить 💗</button>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (mode === 'export') {
+        setTimeout(() => area.select(), 60);
+      }
+    };
+
+    window.closeBackupCodeModal = function() {
+      const modal = document.getElementById('backup-code-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.copyBackupCode = async function() {
+      const area = document.getElementById('backup-code-textarea');
+      if (!area) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(area.value);
+        } else {
+          area.select();
+          document.execCommand('copy');
+        }
+        state.lastBackupDate = todayISO;
+        saveState();
+        showToast('Код копии скопирован! Сохрани в Заметки 📋');
+        closeBackupCodeModal();
+        if (activeTab === 'settings') renderApp();
+      } catch (e) {
+        area.select();
+        showToast('Выдели текст и нажми «Скопировать» вручную');
+      }
+    };
+
+    window.restoreFromBackupCode = function() {
+      const area = document.getElementById('backup-code-textarea');
+      try {
+        const parsed = decodeBackupCode(area ? area.value : '');
+        state = normalizeState(parsed);
+        state.onboardingDone = true;
+        syncCycleStatsFromHistory();
+        saveState();
+        updateAppIcons();
+        closeBackupCodeModal();
+        renderApp();
+        showToast('Данные успешно восстановлены! 🌸');
+      } catch (e) {
+        showToast('Код не подошёл — проверь, что скопирован целиком');
+      }
+    };
+
     // Резервная копия (Экспорт / Импорт JSON)
     window.exportBackup = function() {
       try {
+        state.lastBackupDate = todayISO;
+        saveState();
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3265,6 +3605,7 @@
         a.remove();
         URL.revokeObjectURL(url);
         showToast('Резервная копия сохранена 💾');
+        if (activeTab === 'settings') renderApp();
       } catch (e) {
         showToast('Не удалось сохранить копию');
       }
@@ -3317,13 +3658,23 @@
       if (cb) cb();
     });
 
+    // Автопроверка обновлений при возвращении в приложение из фона
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkForUpdates(false);
+      }
+    });
+
     // Первичный запуск
     window.addEventListener('DOMContentLoaded', () => {
+      requestPersistentStorage();
       updateAppIcons();
       renderApp();
       if (!state.onboardingDone) {
         openOnboarding(1);
       }
+      // Проверяем, не вышла ли новая версия на GitHub
+      setTimeout(() => checkForUpdates(false), 1200);
     });
   </script>
 </body>
