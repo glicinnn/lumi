@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFF5F8" />
+  <!-- Настройки для установки на экран телефона (PWA) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lumi" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- Иконка приложения для вкладки браузера и экрана телефона -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFE0EA'/%3E%3Ccircle cx='30' cy='32' r='11' fill='%233B2B33'/%3E%3Ccircle cx='70' cy='32' r='11' fill='%233B2B33'/%3E%3Cellipse cx='50' cy='54' rx='30' ry='26' fill='%23FFFFFF'/%3E%3Cellipse cx='38' cy='53' rx='8' ry='6.5' transform='rotate(-14 38 53)' fill='%233B2B33'/%3E%3Cellipse cx='62' cy='53' rx='8' ry='6.5' transform='rotate(14 62 53)' fill='%233B2B33'/%3E%3Ccircle cx='39' cy='52' r='2.3' fill='%23FFFFFF'/%3E%3Ccircle cx='61' cy='52' r='2.3' fill='%23FFFFFF'/%3E%3Cellipse cx='50' cy='59' rx='3.5' ry='2.3' fill='%233B2B33'/%3E%3Cellipse cx='30' cy='61' rx='5' ry='3' fill='%23FFB3C6'/%3E%3Cellipse cx='70' cy='61' rx='5' ry='3' fill='%23FFB3C6'/%3E%3Ccircle cx='69' cy='27' r='5' fill='%23FF80AB'/%3E%3Ccircle cx='61' cy='25' r='4.5' fill='%23FF80AB'/%3E%3Ccircle cx='65' cy='26' r='2.5' fill='%23FFE0EA'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <title>Lumi — Календарь цикла</title>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            blush: {
+              bg: '#FFF5F8',
+              soft: '#FFEBF1',
+              accent: '#F48FB1',
+              bright: '#FF80AB',
+              deep: '#AD1457',
+            },
+            phase: {
+              menstruation: '#FF8A9E',
+              follicular: '#80CBC4',
+              ovulation: '#B39DDB',
+              luteal: '#FFAB91',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -8px rgba(244, 143, 177, 0.22)',
+            card: '0 6px 20px -4px rgba(244, 143, 177, 0.16)',
+            nav: '0 -6px 24px -4px rgba(244, 143, 177, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #FFEBF1 0%, #FFF5F8 100%);
+      color: #4A3540;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Плавное дыхание панды */
+    @keyframes pandaBreathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-4px) scale(1.018, 0.99); }
+    }
+
+    .panda-idle {
+      animation: pandaBreathe 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    /* Уютное покачивание (для менструации) */
+    @keyframes cozyRock {
+      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+      50% { transform: rotate(1.5deg) translateY(-3px); }
+    }
+
+    .panda-cozy {
+      animation: cozyRock 3.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    /* Прыжок панды при нажатии */
+    @keyframes pandaJump {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(3px) scale(1.06, 0.92); }
+      50% { transform: translateY(-16px) scale(0.95, 1.07); }
+      75% { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .panda-jump {
+      animation: pandaJump 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+
+    /* Тёплые объятия (мягкое сжатие и покачивание) */
+    @keyframes pandaHug {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08, 0.92) rotate(-5deg); }
+      55% { transform: scale(1.08, 0.92) rotate(5deg); }
+      80% { transform: scale(0.97, 1.04) rotate(-2deg); }
+    }
+
+    .panda-hug {
+      animation: pandaHug 0.75s ease-in-out;
+      transform-origin: center bottom;
+    }
+
+    /* Радостное виляние при поглаживании/угощении */
+    @keyframes pandaWiggle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-7px) rotate(-6deg); }
+      45% { transform: translateY(-4px) rotate(6deg); }
+      70% { transform: translateY(-7px) rotate(-4deg); }
+    }
+
+    .panda-wiggle {
+      animation: pandaWiggle 0.68s ease-in-out;
+      transform-origin: center bottom;
+    }
+
+    /* Естественное моргание глаз */
+    @keyframes pandaBlink {
+      0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+      46%, 94% { transform: scaleY(0.08); }
+    }
+
+    .panda-eyes {
+      animation: pandaBlink 5.2s ease-in-out infinite;
+      transform-origin: 100px 95px;
+    }
+
+    /* Лёгкий наклон головы */
+    @keyframes headSway {
+      0%, 100% { transform: rotate(-1.8deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+
+    .panda-head-group {
+      animation: headSway 4.6s ease-in-out infinite;
+      transform-origin: 100px 128px;
+    }
+
+    /* Покачивание бантика */
+    @keyframes bowBounce {
+      0%, 100% { transform: translate(132px, 34px) rotate(22deg) scale(1); }
+      50% { transform: translate(132px, 33px) rotate(28deg) scale(1.04); }
+    }
+
+    .panda-bow {
+      animation: bowBounce 2.8s ease-in-out infinite;
+    }
+
+    /* Подёргивание левого ушка */
+    @keyframes earTwitch {
+      0%, 84%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(-10deg); }
+      92% { transform: rotate(4deg); }
+      96% { transform: rotate(-5deg); }
+    }
+
+    .panda-ear-l {
+      animation: earTwitch 5.8s ease-in-out infinite;
+      transform-origin: 64px 62px;
+    }
+
+    /* Махание лапками (фолликулярная и овуляция) */
+    @keyframes pawWaveL {
+      0%, 100% { transform: rotate(-35deg); }
+      50% { transform: rotate(-52deg); }
+    }
+
+    @keyframes pawWaveR {
+      0%, 100% { transform: rotate(35deg); }
+      50% { transform: rotate(52deg); }
+    }
+
+    .panda-paw-l {
+      animation: pawWaveL 2.2s ease-in-out infinite;
+      transform-origin: 68px 148px;
+    }
+
+    .panda-paw-r {
+      animation: pawWaveR 2.2s ease-in-out infinite;
+      transform-origin: 132px 148px;
+    }
+
+    /* Шевеление шоколадки в ПМС */
+    @keyframes chocWiggle {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(-2deg) translateY(-2px); }
+    }
+
+    .panda-choc {
+      animation: chocWiggle 2.6s ease-in-out infinite;
+      transform-origin: 100px 156px;
+    }
+
+    /* Виляние хвостика котика */
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    .cat-tail {
+      animation: tailWag 2.4s ease-in-out infinite;
+      transform-origin: 136px 168px;
+    }
+
+    /* Свечение румянца при реакции */
+    @keyframes blushGlow {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .panda-blush-active .panda-cheek {
+      animation: blushGlow 0.65s ease-in-out 2;
+      fill: #FF80AB;
+    }
+
+    /* Пар от кружки чая */
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+      40% { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-10px) scale(1.1); }
+    }
+
+    .steam-1 { animation: steamRise 2.4s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 2.4s ease-in-out 0.8s infinite; }
+
+    /* Мерцание звёздочек */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.15) rotate(12deg); }
+    }
+
+    .sparkle-1 { animation: twinkle 2s ease-in-out infinite; transform-origin: center; }
+    .sparkle-2 { animation: twinkle 2.3s ease-in-out 0.6s infinite; transform-origin: center; }
+    .sparkle-3 { animation: twinkle 1.8s ease-in-out 1.1s infinite; transform-origin: center; }
+
+    /* Пульсация ауры овуляции */
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.97); }
+      50% { opacity: 0.65; transform: scale(1.04); }
+    }
+
+    .aura-pulse {
+      animation: auraPulse 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Всплывающие сердечки при клике */
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-56px) scale(1.25) rotate(16deg); }
+    }
+
+    .floating-heart {
+      position: absolute;
+      pointer-events: none;
+      animation: floatHeart 0.9s ease-out forwards;
+      z-index: 20;
+    }
+
+    /* Плавное появление вкладок */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-enter {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+
+    /* Стилизация ползунков */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #FFE0EA;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FF80AB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(255, 128, 171, 0.45);
+      cursor: pointer;
+    }
+
+    /* Скрытие скроллбара для горизонтальных пилюль */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <!-- Основной контейнер приложения -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-[#FFF5F8] shadow-2xl relative flex flex-col pb-24">
+
+    <!-- Верхняя шапка -->
+    <header class="sticky top-0 z-30 bg-[#FFF5F8]/90 backdrop-blur-md px-5 pt-4 pb-3 flex items-center justify-between border-b border-pink-100/70">
+      <div class="flex items-center gap-2">
+        <!-- Иконка бантика -->
+        <svg class="w-7 h-7 text-[#FF80AB]" viewBox="0 0 36 36" fill="none">
+          <path d="M18 18C14 13 7 11 5 15.5C3.5 19 8 23.5 15 20.5" fill="#FF80AB" stroke="#F06292" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M18 18C22 13 29 11 31 15.5C32.5 19 28 23.5 21 20.5" fill="#FF80AB" stroke="#F06292" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M15.5 20L11 28L15 26.5L17.5 21.5" fill="#F48FB1"/>
+          <path d="M20.5 20L25 28L21 26.5L18.5 21.5" fill="#F48FB1"/>
+          <circle cx="18" cy="18.5" r="3.2" fill="#FFE0EA" stroke="#F06292" stroke-width="1.5"/>
+        </svg>
+        <span class="text-2xl font-extrabold tracking-tight text-[#4A3540]">Lumi</span>
+      </div>
+      <div id="header-date" class="text-xs font-bold text-[#9C7A8B] bg-white px-3 py-1.5 rounded-full shadow-sm border border-pink-100">
+        Сегодня
+      </div>
+    </header>
+
+    <!-- Контент вкладок -->
+    <main id="main-content" class="flex-1 px-4 pt-3 space-y-4">
+      <!-- Рендерится динамически через JS -->
+    </main>
+
+    <!-- Нижняя фиксированная навигация -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-pink-100 shadow-nav z-40 px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+          <span class="text-[11px] font-bold">Сегодня</span>
+        </button>
+        <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span class="text-[11px] font-bold">Календарь</span>
+        </button>
+        <button data-tab="facts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Факты</span>
+        </button>
+        <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Настройки</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#4A3540] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+      Сохранено
+    </div>
+
+    <!-- Модальное окно подтверждения (вместо confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl border border-pink-100 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-pink-50 text-[#FF8A9E] flex items-center justify-center mx-auto text-2xl">🌸</div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-[#4A3540]">Сбросить данные?</h3>
+        <p id="confirm-text" class="text-sm text-[#7D6472]">Все записи, симптомы и история циклов будут очищены. Это действие нельзя отменить.</p>
+        <div class="flex gap-2 pt-1">
+          <button id="confirm-cancel" class="flex-1 py-2.5 rounded-2xl bg-pink-50 text-[#7D6472] font-bold text-sm hover:bg-pink-100 transition">Отмена</button>
+          <button id="confirm-ok" class="flex-1 py-2.5 rounded-2xl bg-[#FF8A9E] text-white font-bold text-sm hover:bg-[#ff748c] transition">Сбросить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ДАННЫЕ И КОНСТАНТЫ ПРИЛОЖЕНИЯ
+       ========================================================================= */
+    const STORAGE_KEY = 'lumi_cycle_app_v1';
+
+    // Цвета бантика панды
+    const BOW_PALETTES = {
+      pink:      { name: 'Розовый',    main: '#FF80AB', stroke: '#EC407A', center: '#FFE0EA' },
+      lavender:  { name: 'Лавандовый', main: '#B39DDB', stroke: '#7E57C2', center: '#EDE7F6' },
+      peach:     { name: 'Персиковый', main: '#FFAB91', stroke: '#FF7043', center: '#FBE9E7' },
+      mint:      { name: 'Мятный',     main: '#80CBC4', stroke: '#26A69A', center: '#E0F2F1' },
+      raspberry: { name: 'Малиновый',  main: '#F43F5E', stroke: '#BE123C', center: '#FFE4E6' },
+    };
+
+    // Описание 4 фаз цикла
+    const PHASES = {
+      menstruation: {
+        id: 'menstruation',
+        name: 'Менструация',
+        short: 'Менстр.',
+        color: '#FF8A9E',
+        bgSoft: '#FFF0F3',
+        textDark: '#C2185B',
+        estrogen: 20,
+        progesterone: 15,
+        energy: 30,
+        summary: 'Уровень эстрогена и прогестерона сейчас минимален. Организм обновляется, поэтому естественно чувствовать желание замедлиться и побыть в тепле.',
+        tip: 'Тёплый чай, мягкая растяжка и ранний сон — лучший подарок себе сегодня.',
+        phrases: [
+          'Укутайся в плед, как я. Сегодня можно делать всё в два раза медленнее 💗',
+          'Ты прекрасно справляешься! Выпей тёплого чая и не ругай себя за усталость 🍵',
+          'Организм сейчас делает большую работу. Побереги себя, ладно? 🌸',
+          'Если хочется просто полежать с грелкой — это не лень, а забота о себе ✨',
+          'Я рядом с тобой в этом пледе. Давай просто проведём день спокойно 🐼'
+        ]
+      },
+      follicular: {
+        id: 'follicular',
+        name: 'Фолликулярная фаза',
+        short: 'Фоллик.',
+        color: '#80CBC4',
+        bgSoft: '#EBF8F6',
+        textDark: '#00695C',
+        estrogen: 68,
+        progesterone: 20,
+        energy: 78,
+        summary: 'Эстроген уверенно растёт! Появляется ясность ума, лёгкость в теле и желание пробовать новое. Кожа обычно становится свежее.',
+        tip: 'Отличное время для сложных задач, тренировок, прогулок и творческих идей.',
+        phrases: [
+          'Чувствуешь этот прилив сил? Самое время сиять и начинать новое! ✨',
+          'Эстроген на подъёме — твоя энергия сегодня просто волшебная 🌿',
+          'Ура! Лёгкость в теле и ясная голова. Давай покорим этот день вместе 🐼💫',
+          'Отличный день для прогулки, танцев или того самого дела из списка! 💚',
+          'Ты сегодня особенно свежа и вдохновлена. Я в тебя верю! 🌟'
+        ]
+      },
+      ovulation: {
+        id: 'ovulation',
+        name: 'Овуляция',
+        short: 'Овуляция',
+        color: '#B39DDB',
+        bgSoft: '#F3EFFB',
+        textDark: '#512DA8',
+        estrogen: 95,
+        progesterone: 40,
+        energy: 95,
+        summary: 'Пик эстрогена и энергии! Обычно в эти дни максимальная уверенность, общительность и привлекательность. Организм готов к активному ритму.',
+        tip: 'Идеально для важных встреч, свиданий, ярких образов и любимого спорта.',
+        phrases: [
+          'Надевай свои лучшие очки — сегодня ты главная звезда! 💜😎',
+          'Пик энергии и обаяния! Смело назначай встречи и сияй ✨',
+          'Твоя уверенность сегодня на максимуме. Наслаждайся этим днём! 🌸',
+          'Организм на пике сил — не забудь пить достаточно воды 💧💜',
+          'Ты выглядишь потрясающе! Пусть этот день принесёт много радости 🐼✨'
+        ]
+      },
+      luteal: {
+        id: 'luteal',
+        name: 'Лютеиновая фаза (ПМС)',
+        short: 'ПМС',
+        color: '#FFAB91',
+        bgSoft: '#FFF3EE',
+        textDark: '#BF360C',
+        estrogen: 40,
+        progesterone: 85,
+        energy: 45,
+        summary: 'Прогестерон выходит на первый план, а затем постепенно снижается. Может появиться чувствительность, тяга к сладкому и желание уюта.',
+        tip: 'Снизь нагрузку, добавь магний и сложные углеводы, и не принимай близко к сердцу мелкие поводы для грусти.',
+        phrases: [
+          'Я принесла тебе шоколадку 🍫 Все твои эмоции сейчас абсолютно нормальны!',
+          'Если хочется поплакать над рекламой котят — я поплачу с тобой 🧡🐼',
+          'Замедлись и береги свои границы. Сейчас важно много отдыха и тепла ✨',
+          'Тянет на сладкое? Это прогестерон шалит. Порадуй себя чем-то вкусным 🍪',
+          'Ты не «слишком эмоциональна» — твой организм просто перестраивается. Обнимаю! 💛'
+        ]
+      }
+    };
+
+    // Настроения и симптомы для чек-ина
+    const MOODS = [
+      { id: 'joy', label: 'Радость', emoji: '😊' },
+      { id: 'calm', label: 'Спокойствие', emoji: '😌' },
+      { id: 'tender', label: 'Нежность', emoji: '🥰' },
+      { id: 'tired', label: 'Усталость', emoji: '😴' },
+      { id: 'sad', label: 'Грусть', emoji: '🥺' },
+      { id: 'irritated', label: 'Раздражение', emoji: '😤' },
+    ];
+
+    const SYMPTOMS = [
+      'Тянет живот',
+      'Головная боль',
+      'Отёки',
+      'Тяга к сладкому',
+      'Много энергии',
+      'Хороший сон',
+      'Чувствительность',
+    ];
+
+    const PAIN_LEVELS = [
+      { value: 0, label: 'Нет' },
+      { value: 1, label: 'Лёгкая' },
+      { value: 2, label: 'Средняя' },
+      { value: 3, label: 'Сильная' },
+    ];
+
+    const ENERGY_LEVELS = [
+      { value: 1, label: 'Низкая 🪫' },
+      { value: 2, label: 'Средняя ⚡' },
+      { value: 3, label: 'Высокая ✨' },
+    ];
+
+    // Вопросы для мини-игры «Миф или правда?»
+    const QUIZ_QUESTIONS = [
+      {
+        statement: 'Нормальная длина менструального цикла — строго 28 дней.',
+        isTrue: false,
+        explanation: 'Это миф! 28 дней — лишь усреднённое число. Нормальным считается регулярный цикл от 21 до 35 дней.'
+      },
+      {
+        statement: 'Во время ПМС организм действительно тратит чуть больше калорий в покое.',
+        isTrue: true,
+        explanation: 'Правда! В лютеиновой фазе из-за прогестерона слегка повышается температура тела и базовый обмен веществ — примерно на 100–200 ккал.'
+      },
+      {
+        statement: 'Во время месячных категорически нельзя заниматься спортом.',
+        isTrue: false,
+        explanation: 'Миф! Лёгкая физическая активность (ходьба, йога, растяжка) улучшает кровообращение и часто помогает уменьшить спазмы.'
+      },
+      {
+        statement: 'Эстроген влияет на выработку коллагена и состояние кожи.',
+        isTrue: true,
+        explanation: 'Правда! В фолликулярную фазу и овуляцию высокий уровень эстрогена делает кожу более увлажнённой и упругой.'
+      },
+      {
+        statement: 'Овуляция всегда происходит ровно на 14-й день цикла.',
+        isTrue: false,
+        explanation: 'Миф! Обычно овуляция случается примерно за 14 дней ДО следующих месячных, поэтому при цикле 32 дня она будет около 18-го дня.'
+      },
+      {
+        statement: 'Тёплая грелка на низ живота помогает снять боль почти так же эффективно, как лёгкое обезболивающее.',
+        isTrue: true,
+        explanation: 'Правда! Тепло расслабляет гладкую мускулатуру матки и улучшает приток крови, снижая интенсивность спазмов.'
+      },
+      {
+        statement: 'Прогестерон обладает лёгким успокаивающим и снотворным эффектом.',
+        isTrue: true,
+        explanation: 'Правда! Метаболиты прогестерона взаимодействуют с рецепторами в мозге, поэтому во второй половине цикла часто сильнее хочется спать.'
+      },
+      {
+        statement: 'Небольшие колебания длины цикла на 2–3 дня от месяца к месяцу — это патология.',
+        isTrue: false,
+        explanation: 'Миф! Стресс, перелёты, недосып или смена сезона легко сдвигают цикл на пару дней, и это вариант нормы.'
+      }
+    ];
+
+    // Полезные карточки с фактами (12 штук)
+    const FACTS_CARDS = [
+      {
+        phase: 'menstruation',
+        tag: 'Питание',
+        icon: '🍵',
+        title: 'Железо и витамин C',
+        text: 'Во время месячных организм теряет часть запасов железа. Сочетай продукты с железом (гречка, шпинат, чечевица) с витамином C — так оно усвоится гораздо лучше.'
+      },
+      {
+        phase: 'menstruation',
+        tag: 'Спорт',
+        icon: '🧘‍♀️',
+        title: 'Мягкое движение вместо рекордов',
+        text: 'В первые 2–3 дня лучше заменить тяжёлые тренировки на неспешную прогулку или растяжку. Это снизит спазмы за счёт выброса эндорфинов.'
+      },
+      {
+        phase: 'menstruation',
+        tag: 'Сон',
+        icon: '🌙',
+        title: 'Почему хочется спать дольше',
+        text: 'Низкий уровень гормонов и обновление эндометрия требуют ресурса. Дополнительные 30–40 минут сна в эти дни заметно улучшают самочувствие.'
+      },
+      {
+        phase: 'follicular',
+        tag: 'Гормоны',
+        icon: '✨',
+        title: 'Рост эстрогена = ясность ума',
+        text: 'Эстроген стимулирует выработку серотонина и дофамина. В фолликулярную фазу легче учиться новому, планировать и принимать решения.'
+      },
+      {
+        phase: 'follicular',
+        tag: 'Кожа',
+        icon: '💧',
+        title: 'Время естественного сияния',
+        text: 'Кожа в этой фазе обычно спокойнее и лучше удерживает влагу. Хороший момент для лёгкого увлажняющего ухода без перегрузки.'
+      },
+      {
+        phase: 'follicular',
+        tag: 'Спорт',
+        icon: '🏃‍♀️',
+        title: 'Выносливость растёт',
+        text: 'Организм быстрее восстанавливается после нагрузок. Можно смело добавлять кардио, танцы или силовые упражнения.'
+      },
+      {
+        phase: 'ovulation',
+        tag: 'Гормоны',
+        icon: '💜',
+        title: 'Пик уверенности и общения',
+        text: 'Максимальный уровень эстрогена и небольшой всплеск тестостерона делают тебя более общительной, смелой и энергичной.'
+      },
+      {
+        phase: 'ovulation',
+        tag: 'Питание',
+        icon: '🥗',
+        title: 'Лёгкость и клетчатка',
+        text: 'В дни овуляции аппетит часто чуть ниже. Добавляй в рацион свежие овощи, ягоды и достаточно чистой воды.'
+      },
+      {
+        phase: 'ovulation',
+        tag: 'Тело',
+        icon: '🌡️',
+        title: 'Незаметный температурный сдвиг',
+        text: 'Сразу после овуляции базальная температура тела повышается примерно на 0,3–0,5 °C из-за начала выработки прогестерона.'
+      },
+      {
+        phase: 'luteal',
+        tag: 'Питание',
+        icon: '🍫',
+        title: 'Почему тянет на шоколад',
+        text: 'Колебания серотонина усиливают тягу к быстрым углеводам, а какао богато магнием. Выбирай тёмный шоколад, орехи и бананы.'
+      },
+      {
+        phase: 'luteal',
+        tag: 'Кожа',
+        icon: '🌸',
+        title: 'Бережный уход перед циклом',
+        text: 'Прогестерон усиливает выработку кожного сала. В эти дни лучше использовать мягкое очищение и не пробовать агрессивные новые средства.'
+      },
+      {
+        phase: 'luteal',
+        tag: 'Настроение',
+        icon: '🧡',
+        title: 'Сигнал о личных границах',
+        text: 'В лютеиновой фазе обостряется чувствительность. Это отличный повод отсечь лишние дела и уделить время спокойному отдыху.'
+      }
+    ];
+
+    /* =========================================================================
+       2. УТИЛИТЫ ДЛЯ РАБОТЫ С ДАТАМИ
+       ========================================================================= */
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function diffInDays(dateStrA, dateStrB) {
+      const a = parseISODate(dateStrA);
+      const b = parseISODate(dateStrB);
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcB - utcA) / 86400000);
+    }
+
+    function formatRuDate(dateStr, withYear = false) {
+      const d = parseISODate(dateStr);
+      const opts = { day: 'numeric', month: 'long' };
+      if (withYear) opts.year = 'numeric';
+      return d.toLocaleDateString('ru-RU', opts);
+    }
+
+    function getDaysWord(n) {
+      const abs = Math.abs(n) % 100;
+      const last = abs % 10;
+      if (abs > 10 && abs < 20) return 'дней';
+      if (last === 1) return 'день';
+      if (last >= 2 && last <= 4) return 'дня';
+      return 'дней';
+    }
+
+    /* =========================================================================
+       3. СОСТОЯНИЕ И LOCALSTORAGE
+       ========================================================================= */
+    function createDefaultState() {
+      const today = new Date();
+      const twoDaysAgo = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2);
+      const defaultStart = toISODate(twoDaysAgo);
+      return {
+        lastPeriodStart: defaultStart,
+        cycleLength: 28,
+        periodLength: 5,
+        periodHistory: [{ start: defaultStart }],
+        mascotName: 'Луми',
+        mascotType: 'panda', // 'panda' | 'cat'
+        bowColor: 'pink',
+        logs: {}
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'home';
+    let previewPhase = 'real'; // 'real' | 'menstruation' | 'follicular' | 'ovulation' | 'luteal'
+    let currentPhraseIndex = 0;
+
+    // Состояние календаря
+    const todayISO = toISODate(new Date());
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = todayISO;
+
+    // Состояние вкладки «Факты»
+    let quizIndex = 0;
+    let quizAnswered = null; // null | true | false
+    let quizScore = 0;
+    let factsFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.mascotName || parsed.mascotName === 'Мочи') {
+          parsed.mascotName = 'Луми';
+        }
+        return { ...createDefaultState(), ...parsed };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Ошибка сохранения в localStorage:', e);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-[-6px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-[-6px]');
+      }, 2100);
+    }
+
+    /* =========================================================================
+       4. РАСЧЁТ ЦИКЛА И ФАЗ
+       ========================================================================= */
+    function getCycleInfoForDate(dateStr) {
+      const len = Number(state.cycleLength) || 28;
+      const pLen = Number(state.periodLength) || 5;
+      const diff = diffInDays(state.lastPeriodStart, dateStr);
+      const cycleDay = (((diff % len) + len) % len) + 1;
+
+      const ovulationDay = Math.max(pLen + 2, len - 14);
+      const fertileStart = Math.max(pLen + 1, ovulationDay - 4);
+      const fertileEnd = Math.min(len - 1, ovulationDay + 1);
+
+      let phaseId = 'follicular';
+      if (cycleDay <= pLen) {
+        phaseId = 'menstruation';
+      } else if (cycleDay >= ovulationDay - 1 && cycleDay <= ovulationDay + 1) {
+        phaseId = 'ovulation';
+      } else if (cycleDay < ovulationDay - 1) {
+        phaseId = 'follicular';
+      } else {
+        phaseId = 'luteal';
+      }
+
+      const daysUntilNextPeriod = len - cycleDay + 1;
+      const isOvulationDay = cycleDay === ovulationDay;
+      const isFertile = cycleDay >= fertileStart && cycleDay <= fertileEnd;
+      const isPmsWindow = cycleDay > len - 6 && cycleDay <= len;
+
+      return {
+        cycleDay,
+        phaseId,
+        phase: PHASES[phaseId],
+        daysUntilNextPeriod,
+        ovulationDay,
+        isOvulationDay,
+        isFertile,
+        isPmsWindow,
+        isPeriod: cycleDay <= pLen,
+      };
+    }
+
+    function getDayLog(dateStr) {
+      if (!state.logs[dateStr]) {
+        state.logs[dateStr] = { mood: null, pain: 0, energy: 2, symptoms: [], water: 0, note: '' };
+      }
+      return state.logs[dateStr];
+    }
+
+    function hasLogData(dateStr) {
+      const log = state.logs[dateStr];
+      if (!log) return false;
+      return Boolean(
+        log.mood ||
+        log.pain > 0 ||
+        (log.symptoms && log.symptoms.length > 0) ||
+        log.water > 0 ||
+        (log.note && log.note.trim())
+      );
+    }
+
+    /* =========================================================================
+       5. ГЕНЕРАЦИЯ SVG-МАСКОТА (ПАНДА ИЛИ КОТИК С БАНТИКОМ) + ИКОНКА ПРИЛОЖЕНИЯ
+       ========================================================================= */
+    function updateAppIcons() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const bow = BOW_PALETTES[state.bowColor] || BOW_PALETTES.pink;
+        const isCat = state.mascotType === 'cat';
+
+        // Пастельный розовый фон со скруглением
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#FFE4EE');
+        grad.addColorStop(1, '#FFC8DC');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Мягкое сияние в центре
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(90, 96, 68, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isCat) {
+          // Ушки котика
+          ctx.fillStyle = '#FFFDFB';
+          ctx.strokeStyle = '#E8D5DF';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(42, 76); ctx.lineTo(48, 30); ctx.lineTo(80, 58); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(138, 76); ctx.lineTo(132, 30); ctx.lineTo(100, 58); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Розовые внутренности ушек
+          ctx.fillStyle = '#FFC1D6';
+          ctx.beginPath();
+          ctx.moveTo(49, 68); ctx.lineTo(53, 41); ctx.lineTo(72, 58); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(131, 68); ctx.lineTo(127, 41); ctx.lineTo(108, 58); ctx.closePath(); ctx.fill();
+        } else {
+          // Ушки панды
+          ctx.fillStyle = '#3B2B33';
+          ctx.beginPath(); ctx.arc(52, 54, 21, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(128, 54, 21, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Голова
+        ctx.fillStyle = isCat ? '#FFFDFB' : '#FFFFFF';
+        ctx.strokeStyle = '#E8D5DF';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(90, 98, 52, 44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (!isCat) {
+          // Пятнышки панды вокруг глаз
+          ctx.fillStyle = '#3B2B33';
+          ctx.save(); ctx.translate(68, 96); ctx.rotate(-0.22);
+          ctx.beginPath(); ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.save(); ctx.translate(112, 96); ctx.rotate(0.22);
+          ctx.beginPath(); ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // Полоски на лбу котика
+          ctx.strokeStyle = '#F4C6D7';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(90, 56); ctx.lineTo(90, 67); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(78, 59); ctx.lineTo(80, 68); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(102, 59); ctx.lineTo(100, 68); ctx.stroke();
+        }
+
+        // Глазки
+        ctx.fillStyle = isCat ? '#3B2B33' : '#FFFFFF';
+        ctx.beginPath(); ctx.arc(69, 95, isCat ? 6.5 : 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(111, 95, isCat ? 6.5 : 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isCat ? '#FFFFFF' : '#3B2B33';
+        ctx.beginPath(); ctx.arc(isCat ? 67 : 69, isCat ? 92.5 : 95, isCat ? 2.4 : 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(isCat ? 109 : 111, isCat ? 92.5 : 95, isCat ? 2.4 : 3.2, 0, Math.PI * 2); ctx.fill();
+
+        // Румянец
+        ctx.fillStyle = 'rgba(255, 179, 198, 0.8)';
+        ctx.beginPath(); ctx.ellipse(53, 110, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(127, 110, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Носик
+        ctx.fillStyle = isCat ? '#FF8A9E' : '#3B2B33';
+        ctx.beginPath(); ctx.ellipse(90, 106, 5.5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Улыбка
+        ctx.strokeStyle = '#4A3540';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(84, 112, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(96, 112, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+
+        // Бантик на ушке
+        ctx.save();
+        ctx.translate(122, 46);
+        ctx.rotate(0.38);
+        ctx.fillStyle = bow.main;
+        ctx.strokeStyle = bow.stroke;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(-12, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(12, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = bow.center;
+        ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.href = pngUrl;
+      } catch (e) {
+        console.warn('Не удалось обновить иконку:', e);
+      }
+    }
+
+    function renderMascotSVG(phaseId, bowColorKey = state.bowColor, sizeClass = 'w-44 h-44', mascotType = state.mascotType) {
+      const bow = BOW_PALETTES[bowColorKey] || BOW_PALETTES.pink;
+      const isCat = mascotType === 'cat';
+      const pawColor = isCat ? '#FFF7FA' : '#3B2B33';
+      const pawStroke = isCat ? 'stroke="#E8DCE2" stroke-width="2"' : '';
+
+      // Дополнительные элементы по фазам
+      const auraSVG = phaseId === 'ovulation' ? `
+        <g class="aura-pulse">
+          <circle cx="100" cy="108" r="78" fill="#B39DDB" opacity="0.2"/>
+          <circle cx="100" cy="108" r="64" fill="#FF80AB" opacity="0.16"/>
+        </g>
+      ` : '';
+
+      const sparklesSVG = phaseId === 'follicular' ? `
+        <g>
+          <path class="sparkle-1" d="M30 48 L33 56 L41 59 L33 62 L30 70 L27 62 L19 59 L27 56 Z" fill="#80CBC4"/>
+          <path class="sparkle-2" d="M170 42 L172 48 L178 50 L172 52 L170 58 L168 52 L162 50 L168 48 Z" fill="#FF80AB"/>
+          <path class="sparkle-3" d="M172 118 L174 123 L179 125 L174 127 L172 132 L170 127 L165 125 L170 123 Z" fill="#FFD54F"/>
+        </g>
+      ` : '';
+
+      const pmsHeartSVG = phaseId === 'luteal' ? `
+        <g class="sparkle-1">
+          <path d="M166 72 C166 66 158 66 158 72 C158 78 166 83 166 83 C166 83 174 78 174 72 C174 66 166 66 166 72 Z" fill="#FF8A9E"/>
+        </g>
+      ` : '';
+
+      // Хвостик для котика
+      const catTailSVG = isCat ? `
+        <path class="cat-tail" d="M136 168 Q166 164 166 138 Q166 128 158 130" stroke="#FFF9FB" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <path class="cat-tail" d="M136 168 Q166 164 166 138 Q166 128 158 130" stroke="#E8DCE2" stroke-width="2" stroke-linecap="round" fill="none"/>
+      ` : '';
+
+      // Глаза и выражение лица в зависимости от фазы и питомца
+      let eyesAndMouthSVG = '';
+      if (phaseId === 'menstruation') {
+        const arcColor = isCat ? '#4A3540' : '#FFFFFF';
+        eyesAndMouthSVG = `
+          <path d="M71 96 Q79 88 87 96" stroke="${arcColor}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M113 96 Q121 88 129 96" stroke="${arcColor}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          ${isCat
+            ? `<path d="M92 114 Q96 119 100 114 Q104 119 108 114" stroke="#4A3540" stroke-width="2.4" stroke-linecap="round" fill="none"/>`
+            : `<path d="M93 114 Q100 120 107 114" stroke="#4A3540" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+          }
+        `;
+      } else if (phaseId === 'ovulation') {
+        eyesAndMouthSVG = `
+          <g>
+            <path d="M78 88 C74 81 62 82 62 92 C62 101 78 108 78 108 C78 108 94 101 94 92 C94 82 82 81 78 88 Z" fill="#FF80AB" stroke="#EC407A" stroke-width="2.5"/>
+            <path d="M122 88 C118 81 106 82 106 92 C106 101 122 108 122 108 C122 108 138 101 138 92 C138 82 126 81 122 88 Z" fill="#FF80AB" stroke="#EC407A" stroke-width="2.5"/>
+            <line x1="93" y1="92" x2="107" y2="92" stroke="#EC407A" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M68 90 Q71 87 74 90" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+            <path d="M112 90 Q115 87 118 90" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+          </g>
+          ${isCat
+            ? `<path d="M91 113 Q95.5 119 100 113 Q104.5 119 109 113" stroke="#4A3540" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+            : `<path d="M91 113 Q100 122 109 113" stroke="#4A3540" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
+          }
+        `;
+      } else if (phaseId === 'luteal') {
+        eyesAndMouthSVG = isCat ? `
+          <g class="panda-eyes">
+            <circle cx="79" cy="95" r="6.5" fill="#3B2B33"/>
+            <circle cx="77" cy="92.5" r="2.3" fill="#FFFFFF"/>
+            <circle cx="81.5" cy="97.5" r="1.2" fill="#FFFFFF"/>
+            <circle cx="121" cy="95" r="6.5" fill="#3B2B33"/>
+            <circle cx="119" cy="92.5" r="2.3" fill="#FFFFFF"/>
+            <circle cx="123.5" cy="97.5" r="1.2" fill="#FFFFFF"/>
+          </g>
+          <path d="M94 116 Q100 112 106 116" stroke="#4A3540" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        ` : `
+          <g class="panda-eyes">
+            <circle cx="79" cy="95" r="5.5" fill="#FFFFFF"/>
+            <circle cx="80" cy="95" r="3" fill="#3B2B33"/>
+            <circle cx="77" cy="92" r="2" fill="#FFFFFF"/>
+            <circle cx="121" cy="95" r="5.5" fill="#FFFFFF"/>
+            <circle cx="120" cy="95" r="3" fill="#3B2B33"/>
+            <circle cx="118" cy="92" r="2" fill="#FFFFFF"/>
+          </g>
+          <path d="M94 116 Q100 112 106 116" stroke="#4A3540" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        `;
+      } else {
+        eyesAndMouthSVG = isCat ? `
+          <g class="panda-eyes">
+            <circle cx="79" cy="94" r="6.2" fill="#3B2B33"/>
+            <circle cx="77" cy="91.5" r="2.2" fill="#FFFFFF"/>
+            <circle cx="121" cy="94" r="6.2" fill="#3B2B33"/>
+            <circle cx="119" cy="91.5" r="2.2" fill="#FFFFFF"/>
+          </g>
+          <path d="M91 113 Q95.5 119 100 113 Q104.5 119 109 113" stroke="#4A3540" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        ` : `
+          <g class="panda-eyes">
+            <circle cx="79" cy="94" r="5.5" fill="#FFFFFF"/>
+            <circle cx="79" cy="94" r="3.2" fill="#3B2B33"/>
+            <circle cx="77" cy="91.5" r="1.8" fill="#FFFFFF"/>
+            <circle cx="121" cy="94" r="5.5" fill="#FFFFFF"/>
+            <circle cx="121" cy="94" r="3.2" fill="#3B2B33"/>
+            <circle cx="119" cy="91.5" r="1.8" fill="#FFFFFF"/>
+          </g>
+          <path d="M91 112 Q100 122 109 112 Z" fill="#FF8A9E" stroke="#4A3540" stroke-width="2.2" stroke-linejoin="round"/>
+        `;
+      }
+
+      // Тело и аксессуары в зависимости от фазы
+      let bodyAndPropsSVG = '';
+      if (phaseId === 'menstruation') {
+        bodyAndPropsSVG = `
+          <path d="M52 134 Q100 124 148 134 L156 176 Q100 188 44 176 Z" fill="#FFC1D6" stroke="#F48FB1" stroke-width="2.5"/>
+          <path d="M56 146 Q100 138 144 146" stroke="#FFEBF1" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M50 162 Q100 154 150 162" stroke="#F48FB1" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+          <ellipse cx="76" cy="156" rx="11" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse cx="124" cy="156" rx="11" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <rect x="84" y="146" width="32" height="26" rx="7" fill="#FFFFFF" stroke="#FF8A9E" stroke-width="2.5"/>
+          <path d="M116 152 Q124 152 124 159 Q124 166 116 166" stroke="#FF8A9E" stroke-width="2.5" fill="none"/>
+          <path d="M95 157 C95 154 91 154 91 157 C91 160 95 162 95 162 C95 162 99 160 99 157 C99 154 95 154 95 157 Z" fill="#FF8A9E"/>
+          <path class="steam-1" d="M94 140 Q91 134 95 129" stroke="#F48FB1" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path class="steam-2" d="M105 140 Q108 134 104 129" stroke="#F48FB1" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        `;
+      } else if (phaseId === 'luteal') {
+        bodyAndPropsSVG = `
+          ${catTailSVG}
+          <ellipse cx="100" cy="156" rx="42" ry="30" fill="${isCat ? '#FFFDFB' : '#FFFFFF'}" stroke="#E8DCE2" stroke-width="2"/>
+          <ellipse cx="72" cy="176" rx="13" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse cx="128" cy="176" rx="13" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse cx="74" cy="152" rx="12" ry="9" transform="rotate(-20 74 152)" fill="${pawColor}" ${pawStroke}/>
+          <ellipse cx="126" cy="152" rx="12" ry="9" transform="rotate(20 126 152)" fill="${pawColor}" ${pawStroke}/>
+          <g class="panda-choc">
+            <rect x="84" y="138" width="32" height="34" rx="4" fill="#795548" stroke="#5D4037" stroke-width="2"/>
+            <line x1="94" y1="138" x2="94" y2="160" stroke="#5D4037" stroke-width="1.5"/>
+            <line x1="106" y1="138" x2="106" y2="160" stroke="#5D4037" stroke-width="1.5"/>
+            <line x1="84" y1="149" x2="116" y2="149" stroke="#5D4037" stroke-width="1.5"/>
+            <path d="M83 158 L117 158 L117 173 L83 173 Z" fill="#FFAB91"/>
+            <path d="M83 158 L91 153 L100 158 L109 153 L117 158" fill="#FFAB91"/>
+          </g>
+        `;
+      } else {
+        bodyAndPropsSVG = `
+          ${catTailSVG}
+          <ellipse cx="100" cy="156" rx="42" ry="30" fill="${isCat ? '#FFFDFB' : '#FFFFFF'}" stroke="#E8DCE2" stroke-width="2"/>
+          <ellipse cx="72" cy="176" rx="13" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse cx="128" cy="176" rx="13" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse class="panda-paw-l" cx="60" cy="144" rx="12" ry="9" fill="${pawColor}" ${pawStroke}/>
+          <ellipse class="panda-paw-r" cx="140" cy="144" rx="12" ry="9" fill="${pawColor}" ${pawStroke}/>
+        `;
+      }
+
+      // Ушки и детали мордочки (Панда vs Котик)
+      const headFeaturesSVG = isCat ? `
+        <!-- Треугольные ушки котика -->
+        <g class="panda-ear-l">
+          <path d="M50 78 L54 32 L86 58 Z" fill="#FFFDFB" stroke="#E8DCE2" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M56 71 L59 44 L78 60 Z" fill="#FFC1D6"/>
+        </g>
+        <g>
+          <path d="M150 78 L146 32 L114 58 Z" fill="#FFFDFB" stroke="#E8DCE2" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M144 71 L141 44 L122 60 Z" fill="#FFC1D6"/>
+        </g>
+
+        <!-- Голова котика -->
+        <ellipse cx="100" cy="98" rx="54" ry="44" fill="#FFFDFB" stroke="#E8DCE2" stroke-width="2"/>
+
+        <!-- Нежные полоски на лбу -->
+        <path d="M100 56 L100 66" stroke="#F4C6D7" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M89 59 L91 67" stroke="#F4C6D7" stroke-width="3" stroke-linecap="round"/>
+        <path d="M111 59 L109 67" stroke="#F4C6D7" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Усики -->
+        <g stroke="#B89CA9" stroke-width="1.8" stroke-linecap="round">
+          <line x1="38" y1="98" x2="54" y2="101"/>
+          <line x1="37" y1="106" x2="54" y2="106"/>
+          <line x1="162" y1="98" x2="146" y2="101"/>
+          <line x1="163" y1="106" x2="146" y2="106"/>
+        </g>
+
+        <!-- Румянец на щёчках -->
+        <ellipse class="panda-cheek" cx="62" cy="109" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.7"/>
+        <ellipse class="panda-cheek" cx="138" cy="109" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.7"/>
+
+        <!-- Розовый носик котика -->
+        <path d="M96 103 L104 103 L100 108 Z" fill="#FF8A9E" stroke="#FF8A9E" stroke-width="1.5" stroke-linejoin="round"/>
+      ` : `
+        <!-- Круглые ушки панды -->
+        <g class="panda-ear-l">
+          <circle cx="56" cy="54" r="19" fill="#3B2B33"/>
+          <circle cx="56" cy="54" r="9" fill="#5D4752" opacity="0.45"/>
+        </g>
+        <g>
+          <circle cx="144" cy="54" r="19" fill="#3B2B33"/>
+          <circle cx="144" cy="54" r="9" fill="#5D4752" opacity="0.45"/>
+        </g>
+
+        <!-- Голова панды -->
+        <ellipse cx="100" cy="96" rx="54" ry="46" fill="#FFFFFF" stroke="#E8DCE2" stroke-width="2"/>
+
+        <!-- Пятнышки вокруг глаз -->
+        <ellipse cx="78" cy="95" rx="15" ry="12" transform="rotate(-14 78 95)" fill="#3B2B33"/>
+        <ellipse cx="122" cy="95" rx="15" ry="12" transform="rotate(14 122 95)" fill="#3B2B33"/>
+
+        <!-- Румянец на щёчках -->
+        <ellipse class="panda-cheek" cx="62" cy="109" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.7"/>
+        <ellipse class="panda-cheek" cx="138" cy="109" rx="9" ry="5.5" fill="#FFB3C6" opacity="0.7"/>
+
+        <!-- Носик панды -->
+        <ellipse cx="100" cy="105" rx="6" ry="4" fill="#3B2B33"/>
+      `;
+
+      return `
+        <svg class="${sizeClass} select-none drop-shadow-sm" viewBox="0 0 200 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${auraSVG}
+          ${sparklesSVG}
+          ${pmsHeartSVG}
+
+          <!-- Тело и аксессуары -->
+          ${bodyAndPropsSVG}
+
+          <!-- Анимированная голова с ушками и бантиком -->
+          <g class="panda-head-group">
+            ${headFeaturesSVG}
+
+            <!-- Глаза и ротик -->
+            ${eyesAndMouthSVG}
+
+            <!-- Пастельный бантик на правом ушке -->
+            <g class="panda-bow">
+              <path d="M0 10 C-7 1 -20 0 -22 8 C-24 16 -12 22 -2 14" fill="${bow.main}" stroke="${bow.stroke}" stroke-width="2"/>
+              <path d="M0 10 C7 1 20 0 22 8 C24 16 12 22 2 14" fill="${bow.main}" stroke="${bow.stroke}" stroke-width="2"/>
+              <circle cx="0" cy="11" r="5" fill="${bow.center}" stroke="${bow.stroke}" stroke-width="2"/>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderPandaSVG(phaseId, bowColorKey = state.bowColor, sizeClass = 'w-44 h-44') {
+      return renderMascotSVG(phaseId, bowColorKey, sizeClass, state.mascotType);
+    }
+
+    /* =========================================================================
+       6. РЕНДЕР ВКЛАДКИ «ГЛАВНАЯ»
+       ========================================================================= */
+    function renderHome() {
+      const realInfo = getCycleInfoForDate(todayISO);
+      const displayPhaseId = previewPhase === 'real' ? realInfo.phaseId : previewPhase;
+      const displayPhase = PHASES[displayPhaseId];
+      const phrase = displayPhase.phrases[currentPhraseIndex % displayPhase.phrases.length];
+      const todayLog = getDayLog(todayISO);
+
+      // Расчёт SVG-кольца цикла
+      const radius = 58;
+      const circumference = 2 * Math.PI * radius;
+      const progress = Math.min(1, realInfo.cycleDay / state.cycleLength);
+      const dashOffset = circumference * (1 - progress);
+
+      const previewPills = [
+        { id: 'real', label: 'Реально' },
+        { id: 'menstruation', label: 'Менстр.' },
+        { id: 'follicular', label: 'Фоллик.' },
+        { id: 'ovulation', label: 'Овуляция' },
+        { id: 'luteal', label: 'ПМС' },
+      ];
+
+      return `
+        <div class="tab-enter space-y-4">
+          <!-- Переключатель-демо «Предпросмотр фаз» -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <span class="text-[11px] font-bold text-[#9C7A8B] shrink-0 mr-1">Фазы:</span>
+            ${previewPills.map(p => {
+              const active = previewPhase === p.id;
+              return `
+                <button onclick="setPreviewPhase('${p.id}')"
+                  class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    active
+                      ? 'bg-[#FF80AB] text-white shadow-sm'
+                      : 'bg-white text-[#7D6472] border border-pink-100 hover:bg-pink-50'
+                  }">
+                  ${p.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Карточка с маскотом пандой и облачком речи -->
+          <section class="bg-white rounded-3xl p-5 shadow-soft border border-pink-100/80 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full"
+                style="background:${displayPhase.bgSoft}; color:${displayPhase.textDark};">
+                ${state.mascotName} • ${displayPhase.name}
+              </span>
+              ${previewPhase !== 'real' ? '<span class="text-[11px] font-bold text-[#FF80AB]">Демо-режим</span>' : ''}
+            </div>
+
+            <!-- Облачко речи -->
+            <div id="panda-speech" class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-3.5 text-sm font-semibold text-[#4A3540] leading-snug relative mb-3">
+              ${phrase}
+            </div>
+
+            <!-- Интерактивная панда -->
+            <div class="flex flex-col items-center justify-center relative">
+              <div id="panda-tap-zone" onclick="tapPanda(event)" class="cursor-pointer relative flex items-center justify-center">
+                <div id="panda-wrapper" class="${displayPhaseId === 'menstruation' ? 'panda-cozy' : 'panda-idle'}">
+                  ${renderMascotSVG(displayPhaseId, state.bowColor, 'w-44 h-44', state.mascotType)}
+                </div>
+              </div>
+              <p class="text-[11px] font-semibold text-[#B08FA0] mt-1">Нажми на ${state.mascotName} или выбери действие 💗</p>
+
+              <!-- Кнопки живого взаимодействия с Луми -->
+              <div class="flex items-center justify-center gap-2 mt-3 w-full">
+                <button onclick="interactWithPanda('hug')"
+                  class="flex-1 py-2 px-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-[#FFE0EA] text-[#AD1457] text-xs font-extrabold border border-pink-100 transition active:scale-95">
+                  🤗 Обнять
+                </button>
+                <button onclick="interactWithPanda('pet')"
+                  class="flex-1 py-2 px-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-[#FFE0EA] text-[#AD1457] text-xs font-extrabold border border-pink-100 transition active:scale-95">
+                  ✨ Погладить
+                </button>
+                <button onclick="interactWithPanda('treat')"
+                  class="flex-1 py-2 px-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-[#FFE0EA] text-[#AD1457] text-xs font-extrabold border border-pink-100 transition active:scale-95">
+                  🍓 Угостить
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Карточка кольца цикла и быстрой отметки -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80">
+            <div class="flex items-center gap-4">
+              <!-- Кольцо прогресса -->
+              <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                <svg class="w-32 h-32 -rotate-90" viewBox="0 0 140 140">
+                  <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#FFEBF1" stroke-width="11"/>
+                  <circle cx="70" cy="70" r="${radius}" fill="none"
+                    stroke="${realInfo.phase.color}" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] font-bold text-[#9C7A8B]">День цикла</span>
+                  <span class="text-3xl font-black text-[#4A3540] leading-none mt-0.5">${realInfo.cycleDay}</span>
+                  <span class="text-[11px] font-bold text-[#B08FA0] mt-0.5">из ${state.cycleLength}</span>
+                </div>
+              </div>
+
+              <!-- Инфо и кнопка -->
+              <div class="flex-1 space-y-2.5">
+                <div>
+                  <p class="text-xs font-bold text-[#9C7A8B]">Текущая фаза</p>
+                  <p class="text-base font-extrabold text-[#4A3540] leading-tight">${realInfo.phase.name}</p>
+                </div>
+                <div class="bg-[#FFF5F8] rounded-2xl px-3 py-2 border border-pink-100">
+                  <p class="text-xs font-bold text-[#7D6472]">
+                    ${realInfo.isPeriod
+                      ? `Месячные: день ${realInfo.cycleDay} из ${state.periodLength}`
+                      : `До месячных ~${realInfo.daysUntilNextPeriod} ${getDaysWord(realInfo.daysUntilNextPeriod)}`
+                    }
+                  </p>
+                </div>
+                <button onclick="togglePeriodAction()"
+                  class="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold text-white shadow-sm transition active:scale-95"
+                  style="background: ${realInfo.isPeriod ? '#F48FB1' : '#FF80AB'};">
+                  ${realInfo.isPeriod ? 'Месячные закончились ✓' : 'Отметить начало месячных'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Карточка «Что происходит сегодня» -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-[#4A3540]">Что происходит сегодня</h2>
+              <span class="text-lg">🌸</span>
+            </div>
+            <p class="text-sm text-[#6E5462] leading-relaxed">${displayPhase.summary}</p>
+
+            <!-- Шкалы гормонов и энергии -->
+            <div class="space-y-2 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-[#7D6472]">Эстроген</span>
+                  <span class="text-[#4A3540]">${displayPhase.estrogen}%</span>
+                </div>
+                <div class="h-2 bg-pink-50 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-[#FF80AB]" style="width:${displayPhase.estrogen}%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-[#7D6472]">Прогестерон</span>
+                  <span class="text-[#4A3540]">${displayPhase.progesterone}%</span>
+                </div>
+                <div class="h-2 bg-pink-50 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-[#B39DDB]" style="width:${displayPhase.progesterone}%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-[#7D6472]">Уровень энергии</span>
+                  <span class="text-[#4A3540]">${displayPhase.energy}%</span>
+                </div>
+                <div class="h-2 bg-pink-50 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-[#80CBC4]" style="width:${displayPhase.energy}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3 text-xs font-bold leading-snug"
+              style="background:${displayPhase.bgSoft}; color:${displayPhase.textDark};">
+              💡 Совет дня: ${displayPhase.tip}
+            </div>
+          </section>
+
+          <!-- Быстрый чек-ин дня -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-[#4A3540]">Чек-ин дня</h2>
+              <span class="text-xs font-bold text-[#9C7A8B]">${formatRuDate(todayISO)}</span>
+            </div>
+
+            <!-- Настроение -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Настроение</p>
+              <div class="grid grid-cols-3 gap-2">
+                ${MOODS.map(m => {
+                  const active = todayLog.mood === m.id;
+                  return `
+                    <button onclick="setTodayMood('${m.id}')"
+                      class="py-2 px-2 rounded-2xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
+                        active
+                          ? 'bg-[#FFE0EA] border-[#FF80AB] text-[#AD1457] shadow-xs'
+                          : 'bg-[#FFF9FB] border-pink-100 text-[#6E5462] hover:bg-pink-50'
+                      }">
+                      <span>${m.emoji}</span>
+                      <span>${m.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Уровень боли -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Уровень боли</p>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${PAIN_LEVELS.map(p => {
+                  const active = (todayLog.pain || 0) === p.value;
+                  return `
+                    <button onclick="setTodayPain(${p.value})"
+                      class="py-2 rounded-2xl text-xs font-bold border transition ${
+                        active
+                          ? 'bg-[#FF8A9E] border-[#FF8A9E] text-white'
+                          : 'bg-[#FFF9FB] border-pink-100 text-[#6E5462] hover:bg-pink-50'
+                      }">
+                      ${p.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Уровень энергии -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Энергия</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${ENERGY_LEVELS.map(e => {
+                  const active = (todayLog.energy || 2) === e.value;
+                  return `
+                    <button onclick="setTodayEnergy(${e.value})"
+                      class="py-2 rounded-2xl text-xs font-bold border transition ${
+                        active
+                          ? 'bg-[#80CBC4] border-[#80CBC4] text-white'
+                          : 'bg-[#FFF9FB] border-pink-100 text-[#6E5462] hover:bg-pink-50'
+                      }">
+                      ${e.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Симптомы -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Симптомы</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${SYMPTOMS.map(s => {
+                  const active = todayLog.symptoms.includes(s);
+                  return `
+                    <button onclick="toggleTodaySymptom('${s}')"
+                      class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                        active
+                          ? 'bg-[#FF80AB] border-[#FF80AB] text-white'
+                          : 'bg-[#FFF9FB] border-pink-100 text-[#6E5462] hover:bg-pink-50'
+                      }">
+                      ${s}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Вода -->
+            <div class="flex items-center justify-between bg-[#FFF5F8] rounded-2xl px-3.5 py-2.5 border border-pink-100">
+              <div>
+                <p class="text-xs font-extrabold text-[#4A3540]">Вода сегодня 💧</p>
+                <p class="text-[11px] font-semibold text-[#9C7A8B]">${todayLog.water || 0} из 8 стаканов</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changeWater(-1)" class="w-8 h-8 rounded-full bg-white border border-pink-200 text-[#AD1457] font-black text-base flex items-center justify-center active:scale-90">−</button>
+                <span class="text-sm font-black text-[#4A3540] w-5 text-center">${todayLog.water || 0}</span>
+                <button onclick="changeWater(1)" class="w-8 h-8 rounded-full bg-[#FF80AB] text-white font-black text-base flex items-center justify-center active:scale-90">+</button>
+              </div>
+            </div>
+
+            <!-- Заметка -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-1.5">Заметка дня</p>
+              <textarea rows="2" placeholder="Как ты себя чувствуешь сегодня?"
+                oninput="updateTodayNote(this.value)"
+                class="w-full rounded-2xl bg-[#FFF9FB] border border-pink-100 px-3.5 py-2.5 text-sm text-[#4A3540] placeholder-[#C4A5B5] focus:outline-none focus:border-[#FF80AB] resize-none">${todayLog.note || ''}</textarea>
+            </div>
+
+            <button onclick="saveCheckIn()"
+              class="w-full py-3 rounded-2xl bg-[#FF80AB] hover:bg-[#f56b9a] text-white font-extrabold text-sm shadow-sm transition active:scale-95">
+              Сохранить чек-ин 💗
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. РЕНДЕР ВКЛАДКИ «КАЛЕНДАРЬ»
+       ========================================================================= */
+    function renderCalendar() {
+      const monthNames = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+      ];
+      const firstDay = new Date(calYear, calMonth, 1);
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7; // Пн = 0
+
+      // Сводка прогноза
+      const todayInfo = getCycleInfoForDate(todayISO);
+      const nextPeriodDate = new Date();
+      nextPeriodDate.setDate(nextPeriodDate.getDate() + todayInfo.daysUntilNextPeriod);
+      const nextPeriodStr = formatRuDate(toISODate(nextPeriodDate));
+
+      const daysToOvulation = todayInfo.ovulationDay >= todayInfo.cycleDay
+        ? todayInfo.ovulationDay - todayInfo.cycleDay
+        : (state.cycleLength - todayInfo.cycleDay) + todayInfo.ovulationDay;
+      const nextOvDate = new Date();
+      nextOvDate.setDate(nextOvDate.getDate() + daysToOvulation);
+      const nextOvStr = formatRuDate(toISODate(nextOvDate));
+
+      let cellsHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        cellsHTML += `<div class="h-11"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = toISODate(new Date(calYear, calMonth, day));
+        const info = getCycleInfoForDate(dStr);
+        const isToday = dStr === todayISO;
+        const isSelected = dStr === selectedCalDate;
+        const logged = hasLogData(dStr);
+
+        let bgStyle = 'bg-white text-[#4A3540]';
+        if (info.isPeriod) {
+          bgStyle = 'bg-[#FFE0E6] text-[#AD1457] font-extrabold';
+        } else if (info.isOvulationDay) {
+          bgStyle = 'bg-[#EDE7F6] text-[#512DA8] font-extrabold ring-1 ring-[#B39DDB]';
+        } else if (info.isFertile) {
+          bgStyle = 'bg-[#F5F1FC] text-[#6A4C93] font-bold';
+        } else if (info.isPmsWindow) {
+          bgStyle = 'bg-[#FFF1EB] text-[#BF360C] font-bold';
+        }
+
+        const borderClass = isSelected
+          ? 'ring-2 ring-[#FF80AB] scale-105'
+          : (isToday ? 'ring-2 ring-[#4A3540]/40' : '');
+
+        cellsHTML += `
+          <button onclick="selectCalendarDate('${dStr}')"
+            class="h-11 rounded-2xl flex flex-col items-center justify-center text-xs relative transition ${bgStyle} ${borderClass}">
+            <span>${day}</span>
+            ${logged ? '<span class="w-1.5 h-1.5 rounded-full bg-[#FF80AB] absolute bottom-1"></span>' : ''}
+          </button>
+        `;
+      }
+
+      const selInfo = getCycleInfoForDate(selectedCalDate);
+      const selLog = state.logs[selectedCalDate];
+      const moodObj = selLog && selLog.mood ? MOODS.find(m => m.id === selLog.mood) : null;
+
+      return `
+        <div class="tab-enter space-y-4">
+          <!-- Сводка прогноза -->
+          <section class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white rounded-3xl p-3.5 shadow-card border border-pink-100/80">
+              <p class="text-[11px] font-bold text-[#9C7A8B]">След. месячные</p>
+              <p class="text-sm font-extrabold text-[#C2185B] mt-0.5">${nextPeriodStr}</p>
+              <p class="text-[11px] font-semibold text-[#B08FA0]">через ${todayInfo.daysUntilNextPeriod} ${getDaysWord(todayInfo.daysUntilNextPeriod)}</p>
+            </div>
+            <div class="bg-white rounded-3xl p-3.5 shadow-card border border-pink-100/80">
+              <p class="text-[11px] font-bold text-[#9C7A8B]">Овуляция</p>
+              <p class="text-sm font-extrabold text-[#512DA8] mt-0.5">${nextOvStr}</p>
+              <p class="text-[11px] font-semibold text-[#B08FA0]">${daysToOvulation === 0 ? 'сегодня ✨' : `через ${daysToOvulation} ${getDaysWord(daysToOvulation)}`}</p>
+            </div>
+          </section>
+
+          <!-- Сетка календаря -->
+          <section class="bg-white rounded-3xl p-4 shadow-soft border border-pink-100/80 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <button onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-full bg-[#FFF5F8] text-[#AD1457] font-black flex items-center justify-center hover:bg-pink-100 transition">‹</button>
+              <h2 class="text-base font-extrabold text-[#4A3540]">${monthNames[calMonth]} ${calYear}</h2>
+              <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-full bg-[#FFF5F8] text-[#AD1457] font-black flex items-center justify-center hover:bg-pink-100 transition">›</button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#B08FA0]">
+              <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5">
+              ${cellsHTML}
+            </div>
+
+            <!-- Легенда -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-pink-50 text-[11px] font-bold text-[#7D6472]">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#FF8A9E]"></span>Месячные</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#B39DDB]"></span>Овуляция</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#FFAB91]"></span>ПМС</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#FF80AB]"></span>Запись</span>
+            </div>
+          </section>
+
+          <!-- Карточка выбранного дня -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-[#4A3540]">${formatRuDate(selectedCalDate, true)}</h3>
+                <p class="text-xs font-bold text-[#9C7A8B]">${selInfo.cycleDay}-й день цикла • ${selInfo.phase.name}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold"
+                style="background:${selInfo.phase.bgSoft}; color:${selInfo.phase.textDark};">
+                ${selInfo.phase.short}
+              </span>
+            </div>
+
+            ${hasLogData(selectedCalDate) ? `
+              <div class="bg-[#FFF5F8] rounded-2xl p-3 space-y-1.5 text-xs text-[#4A3540]">
+                ${moodObj ? `<p><span class="font-bold text-[#9C7A8B]">Настроение:</span> ${moodObj.emoji} ${moodObj.label}</p>` : ''}
+                ${selLog.pain > 0 ? `<p><span class="font-bold text-[#9C7A8B]">Боль:</span> ${PAIN_LEVELS[selLog.pain].label}</p>` : ''}
+                ${selLog.symptoms && selLog.symptoms.length ? `<p><span class="font-bold text-[#9C7A8B]">Симптомы:</span> ${selLog.symptoms.join(', ')}</p>` : ''}
+                ${selLog.water > 0 ? `<p><span class="font-bold text-[#9C7A8B]">Вода:</span> ${selLog.water} стак.</p>` : ''}
+                ${selLog.note ? `<p><span class="font-bold text-[#9C7A8B]">Заметка:</span> ${selLog.note}</p>` : ''}
+              </div>
+            ` : `
+              <p class="text-xs font-semibold text-[#B08FA0]">Записей за этот день пока нет.</p>
+            `}
+
+            <button onclick="markPeriodStartOnDate('${selectedCalDate}')"
+              class="w-full py-2.5 rounded-2xl bg-[#FFF0F3] hover:bg-[#FFE0E6] text-[#C2185B] font-extrabold text-xs border border-pink-200 transition active:scale-95">
+              Отметить начало цикла на эту дату 🌸
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. РЕНДЕР ВКЛАДКИ «ФАКТЫ»
+       ========================================================================= */
+    function renderFacts() {
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const isCorrect = quizAnswered !== null && quizAnswered === q.isTrue;
+
+      const filterPills = [
+        { id: 'all', label: 'Все' },
+        { id: 'menstruation', label: 'Менструация' },
+        { id: 'follicular', label: 'Фоллик.' },
+        { id: 'ovulation', label: 'Овуляция' },
+        { id: 'luteal', label: 'ПМС' },
+      ];
+
+      const filteredFacts = factsFilter === 'all'
+        ? FACTS_CARDS
+        : FACTS_CARDS.filter(f => f.phase === factsFilter);
+
+      return `
+        <div class="tab-enter space-y-4">
+          <!-- Мини-игра «Миф или правда?» -->
+          <section class="bg-white rounded-3xl p-5 shadow-soft border border-pink-100/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FFF0F3] text-[#C2185B]">
+                ✨ Миф или правда?
+              </span>
+              <span class="text-xs font-extrabold text-[#9C7A8B]">Счёт: ${quizScore} • ${quizIndex + 1}/${QUIZ_QUESTIONS.length}</span>
+            </div>
+
+            <p class="text-sm font-extrabold text-[#4A3540] leading-snug">
+              «${q.statement}»
+            </p>
+
+            ${quizAnswered === null ? `
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="answerQuiz(true)"
+                  class="py-2.5 rounded-2xl bg-[#EBF8F6] hover:bg-[#d8f1ed] text-[#00695C] font-extrabold text-sm border border-[#B2DFDB] transition active:scale-95">
+                  Правда ✓
+                </button>
+                <button onclick="answerQuiz(false)"
+                  class="py-2.5 rounded-2xl bg-[#FFF0F3] hover:bg-[#ffe0e6] text-[#C2185B] font-extrabold text-sm border border-[#F8BBD0] transition active:scale-95">
+                  Миф ✕
+                </button>
+              </div>
+            ` : `
+              <div class="rounded-2xl p-3.5 text-xs font-semibold leading-relaxed ${
+                isCorrect ? 'bg-[#EBF8F6] text-[#00695C]' : 'bg-[#FFF3EE] text-[#BF360C]'
+              }">
+                <p class="font-extrabold mb-1">${isCorrect ? '🎉 Верно!' : '💡 Почти!'}</p>
+                <p>${q.explanation}</p>
+              </div>
+              <button onclick="nextQuizQuestion()"
+                class="w-full py-2.5 rounded-2xl bg-[#FF80AB] text-white font-extrabold text-xs shadow-sm transition active:scale-95">
+                Следующий вопрос →
+              </button>
+            `}
+          </section>
+
+          <!-- Фильтр карточек фактов -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${filterPills.map(p => {
+              const active = factsFilter === p.id;
+              return `
+                <button onclick="setFactsFilter('${p.id}')"
+                  class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                    active
+                      ? 'bg-[#FF80AB] text-white shadow-sm'
+                      : 'bg-white text-[#7D6472] border border-pink-100 hover:bg-pink-50'
+                  }">
+                  ${p.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Карточки фактов -->
+          <div class="space-y-3">
+            ${filteredFacts.map(f => {
+              const ph = PHASES[f.phase];
+              return `
+                <article class="bg-white rounded-3xl p-4 shadow-card border border-pink-100/80 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full"
+                      style="background:${ph.bgSoft}; color:${ph.textDark};">
+                      ${ph.name}
+                    </span>
+                    <span class="text-[11px] font-bold text-[#9C7A8B]">${f.tag}</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-[#4A3540] flex items-center gap-1.5">
+                    <span>${f.icon}</span>
+                    <span>${f.title}</span>
+                  </h3>
+                  <p class="text-xs text-[#6E5462] leading-relaxed">${f.text}</p>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. РЕНДЕР ВКЛАДКИ «НАСТРОЙКИ»
+       ========================================================================= */
+    function renderSettings() {
+      return `
+        <div class="tab-enter space-y-4">
+          <!-- Параметры цикла -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-4">
+            <h2 class="text-base font-extrabold text-[#4A3540]">Параметры цикла</h2>
+
+            <div>
+              <label class="block text-xs font-bold text-[#9C7A8B] mb-1.5">Начало последних месячных</label>
+              <input type="date" value="${state.lastPeriodStart}"
+                onchange="updateLastPeriodDate(this.value)"
+                class="w-full rounded-2xl bg-[#FFF9FB] border border-pink-100 px-3.5 py-2.5 text-sm font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-[#9C7A8B]">Длина цикла</span>
+                <span class="text-[#AD1457]">${state.cycleLength} ${getDaysWord(state.cycleLength)}</span>
+              </div>
+              <input type="range" min="21" max="38" value="${state.cycleLength}"
+                oninput="updateCycleLength(this.value)" class="w-full"/>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-[#9C7A8B]">Длительность месячных</span>
+                <span class="text-[#AD1457]">${state.periodLength} ${getDaysWord(state.periodLength)}</span>
+              </div>
+              <input type="range" min="2" max="9" value="${state.periodLength}"
+                oninput="updatePeriodLength(this.value)" class="w-full"/>
+            </div>
+          </section>
+
+          <!-- Персонализация маскота -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-4">
+            <h2 class="text-base font-extrabold text-[#4A3540]">Личный маскот ${state.mascotType === 'cat' ? '🐱' : '🐼'}</h2>
+
+            <div class="flex justify-center">
+              <div class="panda-idle">
+                ${renderMascotSVG('follicular', state.bowColor, 'w-32 h-32', state.mascotType)}
+              </div>
+            </div>
+
+            <!-- Выбор питомца: Панда или Котик -->
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Кто будет с тобой рядом?</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="updateMascotType('panda')"
+                  class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl border transition ${
+                    state.mascotType !== 'cat'
+                      ? 'bg-[#FFF0F5] border-[#FF80AB] text-[#AD1457] shadow-xs'
+                      : 'bg-[#FFF9FB] border-pink-100 text-[#7D6472] hover:bg-pink-50'
+                  }">
+                  <span class="text-lg">🐼</span>
+                  <span class="text-xs font-extrabold">Панда</span>
+                </button>
+                <button onclick="updateMascotType('cat')"
+                  class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl border transition ${
+                    state.mascotType === 'cat'
+                      ? 'bg-[#FFF0F5] border-[#FF80AB] text-[#AD1457] shadow-xs'
+                      : 'bg-[#FFF9FB] border-pink-100 text-[#7D6472] hover:bg-pink-50'
+                  }">
+                  <span class="text-lg">🐱</span>
+                  <span class="text-xs font-extrabold">Котик</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#9C7A8B] mb-1.5">Имя питомца</label>
+              <input type="text" maxlength="16" value="${state.mascotName}"
+                oninput="updateMascotName(this.value)"
+                class="w-full rounded-2xl bg-[#FFF9FB] border border-pink-100 px-3.5 py-2.5 text-sm font-bold text-[#4A3540] focus:outline-none focus:border-[#FF80AB]"/>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-[#9C7A8B] mb-2">Цвет бантика 🎀</p>
+              <div class="flex flex-wrap gap-2">
+                ${Object.entries(BOW_PALETTES).map(([key, pal]) => {
+                  const active = state.bowColor === key;
+                  return `
+                    <button onclick="updateBowColor('${key}')"
+                      class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                        active
+                          ? 'border-[#4A3540] bg-[#FFF5F8] text-[#4A3540] shadow-xs'
+                          : 'border-pink-100 bg-white text-[#7D6472]'
+                      }">
+                      <span class="w-3.5 h-3.5 rounded-full border" style="background:${pal.main}; border-color:${pal.stroke};"></span>
+                      <span>${pal.name}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- История циклов -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
+            <h2 class="text-base font-extrabold text-[#4A3540]">История циклов</h2>
+            <div class="space-y-2">
+              ${state.periodHistory.map((item, idx) => `
+                <div class="flex items-center justify-between bg-[#FFF9FB] rounded-2xl px-3.5 py-2.5 border border-pink-100 text-xs">
+                  <span class="font-extrabold text-[#4A3540]">🌸 ${formatRuDate(item.start, true)}</span>
+                  <span class="font-bold text-[#9C7A8B]">${idx === 0 ? 'Текущий' : 'Прошлый'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Приватность и сброс -->
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-pink-100/80 space-y-3">
+            <p class="text-xs text-[#7D6472] leading-relaxed">
+              🔒 Все данные хранятся только локально в памяти твоего устройства и никуда не отправляются.
+            </p>
+            <button onclick="openResetModal()"
+              class="w-full py-2.5 rounded-2xl bg-[#FFF0F3] hover:bg-[#ffe0e6] text-[#C2185B] font-extrabold text-xs border border-pink-200 transition active:scale-95">
+              Сбросить все данные
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. ОСНОВНОЙ РЕНДЕР И ОБРАБОТЧИКИ СОБЫТИЙ
+       ========================================================================= */
+    function renderApp() {
+      const headerDate = document.getElementById('header-date');
+      if (headerDate) {
+        headerDate.textContent = formatRuDate(todayISO);
+      }
+
+      const main = document.getElementById('main-content');
+      if (activeTab === 'home') main.innerHTML = renderHome();
+      else if (activeTab === 'calendar') main.innerHTML = renderCalendar();
+      else if (activeTab === 'facts') main.innerHTML = renderFacts();
+      else if (activeTab === 'settings') main.innerHTML = renderSettings();
+
+      // Обновляем активную кнопку нижней навигации
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-[#FF80AB]', isAct);
+        btn.classList.toggle('bg-[#FFF0F5]', isAct);
+        btn.classList.toggle('text-[#9C7A8B]', !isAct);
+      });
+    }
+
+    // Переключение вкладок
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Переключатель предпросмотра фаз
+    window.setPreviewPhase = function(phaseId) {
+      previewPhase = phaseId;
+      currentPhraseIndex = 0;
+      renderApp();
+    };
+
+    // Вспомогательная функция запуска анимации и частиц на панде
+    function playPandaAnimation(animClass, emojis, durationMs = 700) {
+      const wrapper = document.getElementById('panda-wrapper');
+      const realInfo = getCycleInfoForDate(todayISO);
+      const displayPhaseId = previewPhase === 'real' ? realInfo.phaseId : previewPhase;
+      const idleClass = displayPhaseId === 'menstruation' ? 'panda-cozy' : 'panda-idle';
+
+      if (wrapper) {
+        wrapper.classList.remove('panda-idle', 'panda-cozy', 'panda-jump', 'panda-hug', 'panda-wiggle', 'panda-blush-active');
+        void wrapper.offsetWidth;
+        wrapper.classList.add(animClass, 'panda-blush-active');
+        clearTimeout(window._pandaAnimTimer);
+        window._pandaAnimTimer = setTimeout(() => {
+          wrapper.classList.remove(animClass, 'panda-blush-active');
+          wrapper.classList.add(idleClass);
+        }, durationMs);
+      }
+
+      const zone = document.getElementById('panda-tap-zone');
+      if (zone) {
+        for (let i = 0; i < 4; i++) {
+          const h = document.createElement('span');
+          h.className = 'floating-heart text-lg';
+          h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          h.style.left = `${25 + Math.random() * 50}%`;
+          h.style.top = `${15 + Math.random() * 30}%`;
+          h.style.animationDelay = `${i * 0.08}s`;
+          zone.appendChild(h);
+          setTimeout(() => h.remove(), 1000);
+        }
+      }
+    }
+
+    // Нажатие на панду
+    window.tapPanda = function() {
+      playPandaAnimation('panda-jump', ['💗', '🌸', '✨', '💕'], 620);
+
+      // Новая поддерживающая фраза
+      const realInfo = getCycleInfoForDate(todayISO);
+      const displayPhaseId = previewPhase === 'real' ? realInfo.phaseId : previewPhase;
+      const phrases = PHASES[displayPhaseId].phrases;
+      currentPhraseIndex = (currentPhraseIndex + 1) % phrases.length;
+      const speech = document.getElementById('panda-speech');
+      if (speech) speech.textContent = phrases[currentPhraseIndex];
+    };
+
+    // Интерактивные кнопки заботы о Луми
+    window.interactWithPanda = function(action) {
+      const petEmoji = state.mascotType === 'cat' ? '🐱' : '🐼';
+      const reactions = {
+        hug: {
+          anim: 'panda-hug',
+          emojis: ['🤗', '💗', '💕', '🌸'],
+          phrases: [
+            `Крепко-крепко обнимаю тебя! Всё будет хорошо 💗${petEmoji}`,
+            'Ммм, какие тёплые обнимашки! Я всегда рядом с тобой 🤗',
+            'Обнимаю тебя так нежно, чтобы вся усталость растворилась 💕'
+          ]
+        },
+        pet: {
+          anim: 'panda-wiggle',
+          emojis: ['✨', '🎀', '💖', '🌸'],
+          phrases: state.mascotType === 'cat' ? [
+            'Мурр-мурр! Как приятно, когда гладят за ушком 🐱✨',
+            'Мой бантик аж засиял от радости! Ты самая добрая 💖',
+            'Мурчу для тебя самый уютный ритм 🐾🌸'
+          ] : [
+            'Хи-хи, щекотно за ушком! Спасибо за ласку 🎀✨',
+            'Мой бантик аж засиял от радости! Ты самая добрая 💖',
+            'Мурр... ну почти как котик, только панда! 🐼🌸'
+          ]
+        },
+        treat: {
+          anim: 'panda-jump',
+          emojis: ['🍓', '🍵', '🍪', '✨'],
+          phrases: [
+            'Ням-ням! Клубничка просто объедение! Не забудь и себя порадовать 🍓',
+            `Спасибо за вкусняшку! У меня сразу прибавилось сил ✨${petEmoji}`,
+            'Угощение принято! Давай выпьем по стаканчику воды вместе? 💧🍵'
+          ]
+        }
+      };
+
+      const r = reactions[action];
+      if (!r) return;
+      playPandaAnimation(r.anim, r.emojis, 780);
+      const speech = document.getElementById('panda-speech');
+      if (speech) {
+        speech.textContent = r.phrases[Math.floor(Math.random() * r.phrases.length)];
+      }
+    };
+
+    // Быстрая кнопка начала/окончания месячных
+    window.togglePeriodAction = function() {
+      const realInfo = getCycleInfoForDate(todayISO);
+      if (realInfo.isPeriod) {
+        // Завершаем текущие месячные (корректируем длительность, если закончились раньше)
+        if (state.periodHistory.length > 0 && !state.periodHistory[0].end) {
+          state.periodHistory[0].end = todayISO;
+        }
+        const elapsed = Math.max(1, diffInDays(state.lastPeriodStart, todayISO));
+        if (elapsed < state.periodLength) {
+          state.periodLength = Math.max(2, elapsed);
+        }
+        saveState();
+        showToast('Отмечено: месячные закончились 🌸');
+      } else {
+        // Отмечаем начало новых месячных сегодня
+        state.lastPeriodStart = todayISO;
+        state.periodHistory.unshift({ start: todayISO });
+        if (state.periodHistory.length > 12) state.periodHistory.pop();
+        previewPhase = 'real';
+        saveState();
+        showToast('Начало цикла отмечено! Прогноз обновлён 💗');
+      }
+      renderApp();
+    };
+
+    // Чек-ин дня
+    window.setTodayMood = function(moodId) {
+      const log = getDayLog(todayISO);
+      log.mood = log.mood === moodId ? null : moodId;
+      saveState();
+      renderApp();
+    };
+
+    window.toggleTodaySymptom = function(symptom) {
+      const log = getDayLog(todayISO);
+      const idx = log.symptoms.indexOf(symptom);
+      if (idx >= 0) log.symptoms.splice(idx, 1);
+      else log.symptoms.push(symptom);
+      saveState();
+      renderApp();
+    };
+
+    window.setTodayPain = function(val) {
+      const log = getDayLog(todayISO);
+      log.pain = val;
+      saveState();
+      renderApp();
+    };
+
+    window.setTodayEnergy = function(val) {
+      const log = getDayLog(todayISO);
+      log.energy = val;
+      saveState();
+      renderApp();
+    };
+
+    window.saveCheckIn = function() {
+      saveState();
+      const speech = document.getElementById('panda-speech');
+      if (speech) {
+        speech.textContent = `Спасибо, что заботишься о себе! Я всё бережно сохранила 💗🐼`;
+      }
+      showToast(`${state.mascotName} благодарит тебя за заботу о себе 💗`);
+    };
+
+    window.changeWater = function(delta) {
+      const log = getDayLog(todayISO);
+      log.water = Math.max(0, Math.min(8, (log.water || 0) + delta));
+      saveState();
+      renderApp();
+    };
+
+    window.updateTodayNote = function(val) {
+      const log = getDayLog(todayISO);
+      log.note = val;
+      saveState();
+    };
+
+    // Календарь
+    window.changeCalendarMonth = function(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      else if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderApp();
+    };
+
+    window.selectCalendarDate = function(dateStr) {
+      selectedCalDate = dateStr;
+      renderApp();
+    };
+
+    window.markPeriodStartOnDate = function(dateStr) {
+      state.lastPeriodStart = dateStr;
+      state.periodHistory.unshift({ start: dateStr });
+      if (state.periodHistory.length > 12) state.periodHistory.pop();
+      saveState();
+      showToast(`Начало цикла отмечено на ${formatRuDate(dateStr)} 🌸`);
+      renderApp();
+    };
+
+    // Факты и мини-игра
+    window.answerQuiz = function(choice) {
+      quizAnswered = choice;
+      if (choice === QUIZ_QUESTIONS[quizIndex].isTrue) {
+        quizScore += 1;
+      }
+      renderApp();
+    };
+
+    window.nextQuizQuestion = function() {
+      quizIndex = (quizIndex + 1) % QUIZ_QUESTIONS.length;
+      quizAnswered = null;
+      renderApp();
+    };
+
+    window.setFactsFilter = function(filterId) {
+      factsFilter = filterId;
+      renderApp();
+    };
+
+    // Настройки
+    window.updateLastPeriodDate = function(val) {
+      if (!val) return;
+      state.lastPeriodStart = val;
+      if (state.periodHistory.length > 0) state.periodHistory[0].start = val;
+      else state.periodHistory.push({ start: val });
+      saveState();
+      showToast('Дата цикла обновлена ✨');
+      renderApp();
+    };
+
+    window.updateCycleLength = function(val) {
+      state.cycleLength = Number(val);
+      saveState();
+      renderApp();
+    };
+
+    window.updatePeriodLength = function(val) {
+      state.periodLength = Number(val);
+      saveState();
+      renderApp();
+    };
+
+    window.updateMascotName = function(val) {
+      state.mascotName = val.trim() || 'Луми';
+      saveState();
+    };
+
+    window.updateMascotType = function(type) {
+      state.mascotType = type === 'cat' ? 'cat' : 'panda';
+      saveState();
+      updateAppIcons();
+      showToast(state.mascotType === 'cat' ? 'Теперь с тобой котик 🐱💗' : 'Теперь с тобой панда 🐼💗');
+      renderApp();
+    };
+
+    window.updateBowColor = function(colorKey) {
+      state.bowColor = colorKey;
+      saveState();
+      updateAppIcons();
+      showToast('Цвет бантика обновлён 🎀');
+      renderApp();
+    };
+
+    // Модальное окно сброса данных
+    window.openResetModal = function() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      previewPhase = 'real';
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast('Данные сброшены 🌸');
+      renderApp();
+    });
+
+    // Первичный рендер
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAppIcons();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
