@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F5F6F9" id="meta-theme-color" />
   <!-- Версия приложения для автоматического обновления без переустановки -->
-  <meta name="lumi-version" content="7.0.0" />
+  <meta name="lumi-version" content="7.1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -17,7 +17,7 @@
   <!-- Иконка вкладки и экрана телефона (динамически обновляется с цветом бантика) -->
   <link id="app-favicon" rel="icon" type="image/svg+xml" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <title>Lumi 7.0 · Aurora Bloom</title>
+  <title>Lumi 7.1 · Aurora Bloom</title>
 
   <style>
     :root {
@@ -516,6 +516,16 @@ html.still5 *{animation:none!important;transition:none!important}
 @media(max-width:410px){html:has(#header-pin-lock-btn:not(.hidden)) #header-date-pill{display:none!important}}
 @media print{#print4 h2{margin-top:15px;font-weight:700;break-after:avoid}#print4 img{break-inside:avoid}}
 .dots6 .journal,.legend6 .journal{background:#b96a9d!important}
+</style><style>
+.switch71,.pair71{display:grid;gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--light);padding:4px;border-radius:17px;margin:12px 0;font-size:13px;font-weight:650;color:var(--a4);text-align:center}
+.switch71 button{min-height:36px;border-radius:14px}.switch71 [aria-pressed=true]{background:var(--paper);box-shadow:0 3px 8px #46295018}
+.pair71{grid-template-columns:1fr 1fr;padding:12px 0}.pair71 svg{height:auto;width:100%;display:block}
+.tail71,.nod71{transform-origin:100px 126px}
+@media(prefers-reduced-motion:no-preference){
+html:not(.still5) :is(.miniroom5,#mascot-stage) .tail71{animation:wag71 3.3s ease-in-out infinite alternate}
+html:not(.still5) :is(.miniroom5,#mascot-stage) .nod71{animation:nod71 6.5s ease-in-out infinite}
+}
+@keyframes wag71{to{transform:rotate(-8deg)}}@keyframes nod71{0%,50%,100%{transform:rotate(0)}60%,75%{transform:rotate(4deg) translateY(1px)}}
 </style></head>
 <body class="antialiased selection:bg-[#D5D9F6] selection:text-[#1E2230]">
 
@@ -730,7 +740,7 @@ html.still5 *{animation:none!important;transition:none!important}
           class="w-full p-2.5 rounded-2xl bg-[#F5F6F9] border border-[#E3E6ED] text-[11px] text-[#3A4154] font-mono break-all outline-none"></textarea>
       </div>
       <p class="text-[11px] text-[#848C9F] leading-snug">
-        Сохрани код и пароль отдельно. Для переноса надёжнее скачать защищённый JSON. Ссылку можно вставить в поле восстановления Lumi 7.0.
+        Сохрани код и пароль отдельно. Для переноса надёжнее скачать защищённый JSON. Ссылку можно вставить в поле восстановления Lumi 7.1.
       </p>
     </div>
   </div>
@@ -890,18 +900,79 @@ html.still5 *{animation:none!important;transition:none!important}
       if (log.habits.includes('walk')) return { icon: '🌼', say: 'Какая хорошая прогулка!' };
       return {};
     }
+let plushId=0
+function plush71(k,phase,bow,acc='none'){
+ const colors={panda:'fffef8 f2e6ea c9afbc 51465a',cat:'fff6ec ffdcae e6a182 e8905a',fox:'ffcd80 ff9650 d45438 663542',bear:'ffdbaf dca176 a65c53 8c4542',bunny:'ffffff fff2ef eac6d2 fba3bf',capy:'f9c78f c78b5a 985035 834939',koala:'eeeaf8 b4b9d3 7c79a1 696185',hedge:'fff0d1 f9d1af c98469 8b524b',chick:'fff99d ffda64 f39145 e68736',polar:'ffffff f1f9ff b7cbe7 899abc',otter:'f8c494 c28a69 865254 653843',ham:'ffdfa5 f9bd71 d57b4c c57344',deer:'ffdbad e6a26b b96048 754134',penguin:'9aa7d4 585b80 353151 393750',pup:'fff6da ffdbad d89565 b36848',uni:'ffffff fff1ff d9c2f1 a780d7'}
+ if(!Object.hasOwn(colors,k))k='panda'
+ let [hi,mid,lo,spot]=colors[k].split(' ').map(c=>'#'+c),id='pl'+(++plushId)+'_',defs=''
+ const is=(...keys)=>keys.includes(k),bird=is('chick','penguin'),wide=is('ham','otter','capy','hedge'),panda=is('panda'),bunny=is('bunny'),ink='#512f45'
+ const grad=(name,colors,x=.38,y=.24,r=.8)=>{defs+=`<radialGradient id="${id+name}" cx="${x}" cy="${y}" r="${r}">${colors.map((c,j)=>`<stop offset="${j/(colors.length-1)}" stop-color="${c}"/>`).join('')}</radialGradient>`;return 'url(#'+id+name+')'}
+ const fur=grad('fur',[hi,mid,mid,lo],.4,.26,.79),cream=grad('cream',['#ffffff','#fff6e7','#f1c7b5']),dark=grad('dark',['#70617a','#493a50','#2c2137']),pink=grad('pink',['#ff96ad','#ffc2ca','#fff0dc']),mark=grad('mark',[spot,spot,lo]),iris=grad('eye',['#886073','#452b40','#24172b'],.52,.93,.84),gold=grad('gold',['#fff7ad','#ffbd4c','#ee7439']),berry=grad('berry',['#ffa7b1','#d35875','#934766']),ribbon=grad('silk',['#fffcff',validColor6(bow,'#7063cf'),validColor6(bow,'#7063cf'),'#50325c'],.33,.18,1),mane=grad('mane',['#fff1d6','#ffafd7','#b896ef','#879be8'])
+ const p=(d,c=fur,attr='')=>`<path d="${d}" fill="${c}" ${attr}/>`,e=(x,y,a,b,c=fur,attr='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${attr}/>`,line=(d,c=ink,w=2)=>p(d,'none',`stroke="${c}" stroke-width="${w}"`),g=(tr,s)=>`<g transform="${tr}">${s}</g>`,pair=s=>s+g('translate(200 0) scale(-1 1)',s),rot=(x,y,a,s)=>g('rotate('+a+' '+x+' '+y+')',s)
+ const rim='stroke="#69374a" stroke-opacity=".28" stroke-width="1.55"',shine='#ffffff9c',white='#ffffff'
+ let ear=''
+ if(bunny)ear=rot(75,51,-17,e(74,33,16,32,fur,rim)+e(74,32,9,23,pink))
+ else if(is('fox','cat','uni','deer'))ear=p(is('deer')?'M81 49Q74 21 31 28Q34 66 66 64Z':'M53 67Q40 39 50 12Q67 11 86 43Z',is('fox')?dark:fur,rim)+p(is('deer')?'M70 51Q60 34 39 34Q42 54 60 56Z':'M56 56Q48 36 55 22Q69 29 75 44Z',pink)
+ else if(is('pup'))ear=p('M80 43C55 3 20 39 23 83Q28 111 58 83Z',mark,rim)+p('M29 71Q31 34 58 33Q39 41 29 71','#fff1cf66')
+ else if(is('koala'))ear=e(45,57,30,29,fur,rim)+e(43,59,22,21,cream)+e(44,59,16,16,pink)
+ else if(!bird){let [x,y,r]=panda?[55,40,22]:wide?[51,56,14]:[55,41,18];ear=e(x,y,r,r,panda?dark:fur,rim)+e(x,y,r*.64,r*.64,panda?'#92728a':pink)+p(`M${x-r+5} ${y}q2 -14 15 -13q-11 4 -15 13`,shine)}
+ let back=''
+ if(is('hedge')){for(let j=-106;j<=106;j+=15)back+=rot(100,92,j,p('M85 60Q83 31 101 13Q115 26 116 59Z',mark,rim))}
+ if(is('deer'))back+=pair(line('M82 44Q65 30 73 9M70 26Q59 24 58 15','#8b5347',8)+line('M81 42Q66 31 73 9M70 26Q59 24 58 15','#ffd599',4))
+ let tail=is('fox')?p('M124 166C153 91 176 132 183 73C210 133 175 188 124 166Z',fur,rim)+p('M160 112Q183 98 183 73Q202 112 182 130L180 115L169 120L171 110Z',cream):is('cat','pup','otter','uni')?line('M129 164Q181 169 174 134Q168 117 161 132',is('uni')?mane:mark,16):bunny?e(143,150,15,15,cream,rim):''
+ const faceD=wide?'M32 91C31 56 58 34 100 34C142 34 169 56 168 91C171 117 141 129 100 129C59 129 29 117 32 91Z':bunny?'M46 88C46 56 65 36 100 36C135 36 154 56 154 88C160 115 131 129 100 129C69 129 40 115 46 88Z':'M40 87C40 51 63 28 100 28C137 28 160 51 160 87C164 114 135 129 100 129C65 129 36 114 40 87Z'
+ let face=p(faceD,fur,rim)
+ if(panda)face+=pair(rot(73,80,32,e(73,81,17,22,dark)))
+ if(is('fox','ham','otter','deer','hedge'))face+=p('M40 91Q60 90 79 101Q100 70 121 101Q140 90 160 91Q158 126 100 128Q42 126 40 91',cream)
+ if(is('penguin'))face+=p('M100 67C73 23 27 100 67 117Q100 135 133 117C173 100 127 23 100 67',cream)
+ if(is('pup'))face+=rot(74,72,20,e(74,72,21,25,mark))
+ if(is('cat'))face+=pair(p('M87 30Q86 51 92 55L78 32Z',spot)+p('M42 72L58 76 41 81M41 84L53 88 42 92',spot))+p('M95 29L100 52 105 29',spot)
+ if(is('deer'))face+=pair(e(82,51,3,3,white)+e(90,58,2,2,white)+e(69,55,2.6,2.6,white))
+ if(bird)face+=p('M87 34Q70 15 95 23Q101 3 107 23Q124 15 113 34',fur)
+ if(is('uni'))face+=p('M60 55Q72 14 134 35Q111 59 91 51L101 43Q85 61 60 55',mane)+p('M90 37L100 3 110 37Q100 43 90 37',gold,rim)+line('M96 20L103 17M94 30L106 25',white,2)
+ face+=pair(e(is('ham')?51:59,98,is('ham')?15:11,is('ham')?11:6,'#fb879b66')+e(is('ham')?50:58,97,7,3.8,'#ff93a975')+e(is('ham')?47:55,96,2.4,1.1,shine))
+ if(is('cat','otter','ham'))face+=pair(line('M52 96L28 90M52 101L30 106','#865065b3',1.8))
+ if(!bird){
+ let nose=is('koala')?e(100,94,10,13,dark)+e(97,89,3,2,shine):p('M93 94Q93 90 100 90Q107 90 107 94Q100 105 93 94',is('cat','bunny','ham')?berry:dark)+e(98,93,2.6,1.2,shine)
+ face+=is('capy')?e(100,101,28,20,mark)+pair(e(93,97,3,4,ink))+line('M100 102V111M92 111H108',ink,2.4):(is('bear','polar','pup','panda','uni')?e(100,101,21,15,cream):'')+(is('pup')?p('M94 104Q100 124 106 104',berry):'')+(is('koala')?line('M95 109Q100 113 105 109'):line('M100 97V102M91 102Q95 109 100 102Q105 109 109 102'))+nose
+ }else face+=e(100,98,12,7,gold,rim)+line('M91 98Q100 101 109 98','#c9703d',1.4)
+ const eye=(x,y)=>g('translate('+x+' '+y+') scale('+(is('capy')?.68:is('uni','bunny')?1.09:1)+')',e(0,1,11.2,13,'#823c5022')+e(0,0,10.6,12.2,white)+e(0,-.7,9.8,11.6,iris)+e(0,-2,7.3,8,'#28172d')+e(-3,-5,3.9,3.8,white)+e(4,3,2,2,white)+line('M-5 7Q0 10 4 7','#ffc9af',1.5))
+ face+='<g class="blink">'+eye(77,80)+eye(123,80)+'</g><g class="sleepEyes5">'+pair(line('M68 80Q77 89 86 80',ink,3.5))+'</g>'
+ const bowArt=p('M-1 -2C-17 -17 -21 -11 -18 2Q-21 15 -2 4L2 4Q21 15 18 2C21 -11 17 -17 1 -2Z',ribbon,rim)+line('M-12 -3L-4 1M12 -3L4 1',shine,1.7)+e(0,0,5.3,6,ribbon,rim)+e(-1,-2,1.7,1.4,shine)
+ face+=g('translate(137 45) rotate(21) scale(.89)',bowArt)
+ const body=e(100,143,45,39,panda?dark:fur,rim)+e(100,148,30,30,cream)+e(100,124,36,10,'#55233720')
+ let feet=pair(rot(71,168,-22,e(71,168,18,bird?10:17,bird?gold:panda?dark:fur,rim)+(bird?'':e(71,172,9,7,is('fox','bear','panda')?'#f4b494':pink)+[64,71,78].map((x,i)=>e(x,i===1?159:161,2.7,3,'#f09da5')).join(''))))
+ let arms=pair(rot(63,140,-34,e(63,140,bird?10:13,18,panda?dark:fur,rim)+(is('fox','pup')?e(63,148,11,10,is('fox')?dark:cream):'')))
+ let cloth=equip6('cloth')?dress6('</svg>').slice(0,-6):''
+ let accessory=renderAccessorySVG(acc,k)
+ if(acc==='season4'||acc==='scarf'){cloth+=accessory;accessory=''}
+ if(acc==='flower')accessory=g('translate(11 9)',accessory)
+ if(phase!=='unknown'&&!state.toy&&!cloth&&is('panda','fox','cat'))cloth+=renderPhasePropSVG(phase)
+ if(state.toy&&k===state.mascot)cloth+=`<text x="100" y="163" text-anchor="middle" font-size="34">${toys[state.toy]||''}</text>`
+ return `<svg class="plush71" width="100%" height="100%" viewBox="0 0 200 195" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${e(100,180,60,9,'#6d385021')}<g class="tail71">${tail}</g>${body+cloth+feet}<g class="paw5">${arms}</g><g class="nod71">${back}<g class="ear5">${pair(ear)}</g>${face+accessory}</g></svg>`
+}
+function style71(){
+ let spot=el('shop6')?.querySelector('.miniroom5')
+ if(!spot)return
+ spot.insertAdjacentHTML('afterend',`<div class="switch71">${['Плюш','Классика'].map((t,i)=>`<button aria-pressed="${!!state.classic71===!!i}" onclick="choose6('classic71',${!!i});shopDraw6()">${t}</button>`).join('')}<button onclick="compare71()">Сравнить</button></div>`)
+}
+function compare71(){
+ let k=state.mascot,b=equip6('bow')||state.bowColor,a=state.equippedAccessory
+ sheet5(esc(allPets[k]),`<div class="pair71"><div>${dress6(petGlow5(baseMascot(k,'unknown',b,a)))}Классика</div><div>${plush71(k,'unknown',b,a)}Плюш</div></div><p>Выбранный стиль применяется ко всем друзьям. Одежда, аксессуары и сердечки сохраняются.</p><div class="opts4">${['Классика','Плюш'].map((t,j)=>`<button onclick="hide7();choose6('classic71',${!j});shopDraw6()">Выбрать · ${t}</button>`).join('')}</div>`)
+}
+
     const baseMascot = renderMascotSVG;
     renderMascotSVG = (...args) => {
       const pet = petState();
       const extra = (pet.blanket ? '<path d="M52 140 Q100 126 148 140 L160 184 Q100 194 40 184 Z" fill="#8FA8D8" stroke="#3A2E33" stroke-width="2.6" stroke-linejoin="round"/><path d="M55 156 Q100 144 146 156" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.6"/>' : '')
         + (pet.icon ? `<text x="160" y="50" font-size="28">${pet.icon}</text>` : '');
-      if(equip6('bow'))args[2]=equip6('bow');return dress6(petGlow5(baseMascot(...args))).replace('</svg>', extra + (state.toy&&args[0]===state.mascot?'<text x="100" y="161" text-anchor="middle" font-size="32">'+(toys[state.toy]||'')+'</text>':'') + '</svg>');
+      if(equip6('bow'))args[2]=equip6('bow');if(!state.classic71)return plush71(...args).replace('</svg>',extra+'</svg>');return dress6(petGlow5(baseMascot(...args))).replace('</svg>', extra + (state.toy&&args[0]===state.mascot?'<text x="100" y="161" text-anchor="middle" font-size="32">'+(toys[state.toy]||'')+'</text>':'') + '</svg>');
     };
 
     /* =========================================================================
        1. ВЕРСИЯ, ХРАНИЛИЩЕ И КОНСТАНТЫ
        ========================================================================= */
-    const APP_VERSION = '7.0.0';
+    const APP_VERSION = '7.1.0';
     // НЕ меняем STORAGE_KEY, чтобы все уже внесённые данные сохранились навсегда!
     const STORAGE_KEY = 'lumi_cycle_app_v1';
     const SNAPSHOTS_KEY = 'lumi_safety_snapshots_v1';
@@ -3037,7 +3108,7 @@ html.still5 *{animation:none!important;transition:none!important}
 
             ${!state.onboardingDone ? `
               <button onclick="openBackupRestoreModal()" class="w-full text-center text-xs text-[#667085] underline pt-0.5">
-                Восстановить из кода или ссылки</button><button class="link4 w-full" onclick="triggerImportBackupFile()">Загрузить файл из Lumi 3.3 – 7.0
+                Восстановить из кода или ссылки</button><button class="link4 w-full" onclick="triggerImportBackupFile()">Загрузить файл из Lumi 3.3 – 7.1
               </button>
             ` : ''}
           </div>
@@ -4772,7 +4843,7 @@ function dress6(svg){
 }
 let studioTab6='friend',shopGroup6='all'
 function studio6(tab=studioTab6){trial7=-1;studioTab6=tab;sheet5('Lumi Boutique','<div id="shop6"></div>');shopDraw6()}
-function shopDraw6(){shopBase7();decorate7()}
+function shopDraw6(){shopBase7();decorate7();style71()}
 function shopBase7(){
  const p=state.mascot,coins=state.hearts,group=shopGroup6
  el('shop6').innerHTML=`<div class="row4"><b>${esc(state.mascotName)} · ур. ${friendLevel()}</b><b>♥ ${coins}</b></div><div class="miniroom5">${roomArt6()}<div>${renderMascotSVG(p,getCycleDayInfo().phaseId,state.bowColor,state.equippedAccessory)}</div></div><div class="seg6">${['friend','room','shop'].map((k,j)=>`<button aria-pressed="${studioTab6===k}" onclick="studioTab6='${k}';shopDraw6()">${['Друг','Комната','Магазин'][j]}</button>`).join('')}</div>
@@ -4786,7 +4857,7 @@ function buy6(j){trial7=-1;const [k,n,c]=shop6[j];state.owned6??=[];state.equip6
  if(state.equip6[k]===j)delete state.equip6[k];else state.equip6[k]=j;saveState();renderApp();shopDraw6()}
 function action6(j){if(j===1)state.nap=state.nap===todayISO?'':todayISO;if(j===4)state.toy=(state.toy||0)%4+1;currentSpeech=['Спасибо! '+(state.snack6||'Клубника')+' — моё любимое лакомство.',state.nap?'Сладких снов…':'Я проснулась!','Давай ловить звёздочки!','Какая мягкая шёрстка!','Ура, новая игрушка!'][j];awardCareHearts('friend'+j,2,'');saveState();renderApp();shopDraw6();const box=el('shop6').querySelector('.miniroom5>div');if(state.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches)box.animate([{transform:'translateY(0)'},{transform:j===2?'translateY(-22px) rotate(12deg)':'rotate(-6deg)'},{transform:'none'}],{duration:550})}
 function postcard6(){const name=String(state.userName||'Я').slice(0,22),pet=String(state.mascotName).slice(0,22),root=getComputedStyle(document.documentElement)
- const art=el('shop6').querySelector('.miniroom5'),svgs=art.querySelectorAll('svg'),svg=`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1120" viewBox="0 0 480 560"><defs><linearGradient id="bgcard" x2=".8" y2="1"><stop stop-color="var(--mist)"/><stop offset="1" stop-color="var(--glow)"/></linearGradient></defs><rect width="480" height="560" fill="url(#bgcard)"/><rect x="22" y="22" width="436" height="516" rx="38" fill="#ffffff" fill-opacity=".7"/><text x="240" y="75" text-anchor="middle" font-size="26" font-family="sans-serif" font-weight="bold" fill="#633e77">Lumi  ♡</text><g transform="translate(30 95) scale(1.76)">${svgs[0].innerHTML}</g><g transform="translate(66 97) scale(1.46)">${svgs[1].innerHTML.replace(/<g class="sleepEyes5".*?<\/g>/g,'')}</g><g font-family="sans-serif" text-anchor="middle" fill="#473254"><text x="240" y="461" font-size="22">${esc(name)} и ${esc(pet)}</text><text x="240" y="498" font-size="16">${formatRuDate(todayISO,true)}</text></g></svg>`.replace(/var\((--\w+)\)/g,(_,k)=>root.getPropertyValue(k).trim()||'#eeddee')
+ const art=el('shop6').querySelector('.miniroom5'),svgs=art.querySelectorAll('svg'),svg=`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1120" viewBox="0 0 480 560"><defs><linearGradient id="bgcard" x2=".8" y2="1"><stop stop-color="var(--mist)"/><stop offset="1" stop-color="var(--glow)"/></linearGradient></defs><rect width="480" height="560" fill="url(#bgcard)"/><rect x="22" y="22" width="436" height="516" rx="38" fill="#ffffff" fill-opacity=".7"/><text x="240" y="75" text-anchor="middle" font-size="26" font-family="sans-serif" font-weight="bold" fill="#633e77">Lumi  ♡</text><g transform="translate(30 95) scale(1.76)">${svgs[0].innerHTML}</g><g transform="translate(66 97) scale(1.46)">${(()=>{let svg=svgs[1].cloneNode(true);svg.querySelectorAll('.sleepEyes5').forEach(x=>x.remove());return svg.innerHTML})()}</g><g font-family="sans-serif" text-anchor="middle" fill="#473254"><text x="240" y="461" font-size="22">${esc(name)} и ${esc(pet)}</text><text x="240" y="498" font-size="16">${formatRuDate(todayISO,true)}</text></g></svg>`.replace(/var\((--\w+)\)/g,(_,k)=>root.getPropertyValue(k).trim()||'#eeddee')
  download('Lumi-'+todayISO+'.svg',svg,'image/svg+xml')}
 
 
@@ -4989,7 +5060,7 @@ function edit7(j=0){
  $7().addEventListener('close',renderApp);$7().querySelectorAll('input,select')[j]?.focus()
 }
 function settings7(){
- return panel('Aurora Bloom · 7.0',`${shortcut7()}<div class="opts4"><button onclick="arrange6()">Виджеты</button><button onclick="design7()">Мой стиль</button><button onclick="archive7()">Копии и корзина</button><button onclick="rest7=true;switchTab('home')">Режим отдыха</button></div>`,'tint4')
+ return panel('Aurora Bloom · 7.1',`${shortcut7()}<div class="opts4"><button onclick="arrange6()">Виджеты</button><button onclick="design7()">Мой стиль</button><button onclick="archive7()">Копии и корзина</button><button onclick="rest7=true;switchTab('home')">Режим отдыха</button></div>`,'tint4')
 }
 const designKeys7=['skin','themeMode','accent','custom6','use6','glow5','alpha6','shape6','live6','motion','flat7','round7','radius7','pad7','text7','speed7','stars7','bowColor']
 function design7(){
